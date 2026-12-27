@@ -80,7 +80,7 @@ const BIKES=[
  ['Moppi','Chic','scooter',{a:4.5,top:95,gr:.92}],['Moppi','Zip EV','scooter',{a:5.5,top:105,gr:.95,ev:1}],
  ['Ironveda','Meghnad','cruiser',{a:8,top:185,gr:.95}],['Ironveda','Cafe 500','classic',{a:7.5,top:165,gr:1}]
 ];
-const TYPE={micro:'छोटी कार',hatch:'हैचबैक',sedan:'सेडान',wagon:'वैगन',coupe:'स्पोर्ट्स कार',super:'सुपरकार',suv:'SUV',off:'4x4',pickup:'पिकअप',van:'वैन',bus:'मिनी बस',sport:'स्पोर्ट बाइक',adv:'एडवेंचर बाइक',classic:'क्लासिक बाइक',cruiser:'क्रूज़र',scooter:'स्कूटर'};
+const TYPE={micro:'Small car',hatch:'Hatchback',sedan:'Sedan',wagon:'Wagon',coupe:'Sports car',super:'Supercar',suv:'SUV',off:'4x4',pickup:'Pickup',van:'Van',bus:'Minibus',sport:'Sport bike',adv:'Adventure bike',classic:'Classic bike',cruiser:'Cruiser',scooter:'Scooter'};
 const BD={sport:{wb:1.42,r:.31},adv:{wb:1.55,r:.34},classic:{wb:1.4,r:.32},cruiser:{wb:1.68,r:.33},scooter:{wb:1.28,r:.24}};
 const MODELS=[...CARS.map(c=>({brand:c[0],name:c[1],type:c[2],...SHAPE[c[2]],...c[3]})),...BIKES.map(c=>({brand:c[0],name:c[1],type:c[2],bike:1,L:2.1,W:.75,...BD[c[2]],...c[3]}))];
 MODELS.forEach((m,i)=>m.id=i);

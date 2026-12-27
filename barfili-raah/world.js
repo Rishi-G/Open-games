@@ -193,9 +193,9 @@ function buildOutside(sc){const b=W.b;
   const sm=new THREE.Mesh(s.geo('s'),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}));sm.position.set(135,.1,-45);sm.castShadow=true;sc.add(sm);addCirc(135,-45,1)}
 
 const TIMES=[
- {n:'सुबह',top:[.36,.52,.72],hor:[.77,.83,.89],sun:0xffe2bd,si:2.6,hs:0xb9d2f0,hg:0xc6cfda,hi:1.35,ex:.92,den:.0026,lit:.25,env:1},
- {n:'शाम',top:[.2,.28,.45],hor:[.6,.62,.71],sun:0xffa566,si:2.2,hs:0xa3b3d2,hg:0xa3a7b8,hi:1.1,ex:.92,den:.003,lit:1,env:.75},
- {n:'रात',top:[.02,.04,.09],hor:[.1,.14,.21],sun:0x9fbdf0,si:.5,hs:0x4b6595,hg:0x3a4560,hi:.62,ex:1.1,den:.0032,lit:1.5,env:.4}];
+ {n:'Morning',top:[.36,.52,.72],hor:[.77,.83,.89],sun:0xffe2bd,si:2.6,hs:0xb9d2f0,hg:0xc6cfda,hi:1.35,ex:.92,den:.0026,lit:.25,env:1},
+ {n:'Evening',top:[.2,.28,.45],hor:[.6,.62,.71],sun:0xffa566,si:2.2,hs:0xa3b3d2,hg:0xa3a7b8,hi:1.1,ex:.92,den:.003,lit:1,env:.75},
+ {n:'Night',top:[.02,.04,.09],hor:[.1,.14,.21],sun:0x9fbdf0,si:.5,hs:0x4b6595,hg:0x3a4560,hi:.62,ex:1.1,den:.0032,lit:1.5,env:.4}];
 function buildSky(sc){
   const m=W.sky=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new THREE.Color()},hor:{value:new THREE.Color()},night:{value:0}},
     vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position.z=gl_Position.w*.99999;}',

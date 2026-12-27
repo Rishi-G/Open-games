@@ -29,15 +29,16 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #hud>*{position:fixed}
 #top{left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 160px)}
 #top button{height:44px;padding:0 13px;border-radius:6px;background:var(--glass);border:1px solid var(--line);font-weight:600;font-size:15px}
+#top #bG{background:var(--hot);color:#1c0d06;border-color:transparent;font-weight:700}
 #mini{right:12px;top:12px;width:124px;height:124px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:#c9d6e2;overflow:hidden;padding:0}
 #mini canvas{width:100%;height:100%;display:block}
 #spd{right:20px;top:142px;text-align:right;text-shadow:0 1px 6px rgba(10,22,34,.7);pointer-events:none}
 #spd b{font:700 50px/.85 Rajdhani,sans-serif;font-variant-numeric:tabular-nums}
 #spd span{display:block;font-size:14px}
-#job{left:12px;top:66px;max-width:min(300px,calc(100vw - 170px));background:var(--glass);border-radius:6px;padding:8px 12px;font-size:15px}
+#job{left:12px;top:168px;max-width:min(300px,calc(100vw - 170px));background:var(--glass);border-radius:6px;padding:8px 12px;font-size:15px}
 #job b{font:700 26px/1 Rajdhani,sans-serif;display:block}
 #job button{min-height:44px;text-decoration:underline;font-size:14px;padding:0}
-#toast{left:50%;top:27%;transform:translateX(-50%);width:max-content;max-width:86vw;text-align:center;font-weight:700;font-size:21px;text-shadow:0 2px 10px rgba(8,18,28,.85);pointer-events:none;transition:opacity .4s}
+#toast{left:50%;top:41%;transform:translateX(-50%);width:max-content;max-width:86vw;text-align:center;font-weight:700;font-size:21px;text-shadow:0 2px 10px rgba(8,18,28,.85);pointer-events:none;transition:opacity .4s}
 #joy{left:18px;bottom:26px;width:132px;height:132px;border-radius:50%;background:rgba(16,30,43,.34);border:2px solid var(--line);touch-action:none}
 #joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(255,255,255,.82)}
 #ped{right:16px;bottom:26px;display:grid;grid-template-columns:repeat(2,72px);gap:10px;justify-items:end}
@@ -48,6 +49,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #ped button.on{filter:brightness(1.5)}
 #enter{left:18px;bottom:172px;padding:10px 16px;min-height:48px;background:var(--glass);max-width:48vw}
 @media(hover:hover) and (pointer:fine){#joy,#ped{display:none}#enter{max-width:none;left:50%;bottom:30px;transform:translateX(-50%)}}
+@media(min-width:760px){#job{top:66px}}
 @media(max-height:460px){#mini{width:96px;height:96px}#spd{right:120px;top:12px}#ped #gas,#ped #brk{height:76px}#ped button{height:50px}#joy{width:116px;height:116px}#enter{left:156px;bottom:30px;max-width:30vw}}
 /* garage */
 #gar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(16,28,40,0),rgba(16,28,40,.86) 18%);padding:34px 0 16px;z-index:5}
@@ -77,26 +79,26 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <body>
 <canvas id="c"></canvas><div id="vig"></div>
 <div id="hud" hidden>
- <div id="top"><button id="bG">गैराज</button><button id="bC">कैमरा</button><button id="bT">शाम</button><button id="bS">आवाज़</button><button id="bR">सीधा करो</button></div>
- <button id="mini" aria-label="नक्शा खोलो"><canvas id="mc" width="248" height="248"></canvas></button>
+ <div id="top"><button id="bG">Change Vehicle</button><button id="bN">Next</button><button id="bC">Camera</button><button id="bT">Evening</button><button id="bS">Sound On</button><button id="bR">Reset</button></div>
+ <button id="mini" aria-label="Open map"><canvas id="mc" width="248" height="248"></canvas></button>
  <div id="spd"><b id="sv">0</b> km/h<span id="vn"></span></div>
- <div id="job" hidden><span id="jn"></span><b id="jt"></b><span id="jd"></span><br><button id="jx">काम छोड़ो</button></div>
+ <div id="job" hidden><span id="jn"></span><b id="jt"></b><span id="jd"></span><br><button id="jx">Quit Job</button></div>
  <div id="toast" role="status"></div>
  <div id="joy"><i></i></div>
  <button id="enter"></button>
- <div id="ped"><button id="horn">हॉर्न</button><button id="hb">हैंड<br>ब्रेक</button><button id="brk">ब्रेक</button><button id="gas">चलाओ</button></div>
+ <div id="ped"><button id="horn">Horn</button><button id="hb">Hand<br>brake</button><button id="brk">Brake</button><button id="gas">Gas</button></div>
 </div>
 <div id="gar" hidden>
- <header><h2><span id="gn"></span><small id="gs"></small></h2><button id="gok">यही चलाओ</button></header>
+ <header><h2><span id="gn"></span><small id="gs"></small></h2><button id="gok">Drive This</button></header>
  <div class="row" id="tabs"></div><div class="row" id="cars"></div><div class="row" id="cols"></div>
 </div>
-<div id="map" hidden><div id="mw"><canvas id="mb" width="800" height="800"></canvas></div><span>किसी जगह को दबाओ, सीधे वहाँ पहुँच जाओगे</span><button id="mx">बंद करो</button></div>
+<div id="map" hidden><div id="mw"><canvas id="mb" width="800" height="800"></canvas></div><span>किसी जगह को दबाओ, सीधे वहाँ पहुँच जाओगे</span><button id="mx">Close</button></div>
 <div id="start">
  <h1>Barfili Raah</h1>
  <p>बर्फ़, हल्की धुंध और खुली वादी। 32 गाड़ियाँ और बाइक्स: जो पसंद आए, उसमें बैठो और निकल पड़ो।</p>
  <div id="bar"><i></i></div>
- <button id="go" disabled>दुनिया बन रही है…</button>
- <p id="keys">कीबोर्ड: WASD चलाना, Space हैंडब्रेक, E उतरना या बैठना, G गैराज, C कैमरा, M नक्शा, H हॉर्न, R सीधा करना</p>
+ <button id="go" disabled>Loading…</button>
+ <p id="keys">कीबोर्ड: WASD चलाना, Space हैंडब्रेक, E उतरना या बैठना, G गाड़ी चुनना, V अगली गाड़ी, C कैमरा, M नक्शा, H हॉर्न, R सीधा करना</p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="vehicles.js"></script>
