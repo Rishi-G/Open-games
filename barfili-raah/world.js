@@ -67,7 +67,7 @@ function normalTex(n,f,str){const h=new Float32Array(n*n);for(let y=0;y<n;y++)fo
   return tex(cv(n,n,c=>{const d=c.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const a=(h[y*n+(x+1)%n]-h[y*n+(x+n-1)%n])*str,b=(h[((y+1)%n)*n+x]-h[((y+n-1)%n)*n+x])*str,l=Math.hypot(a,b,1),i=(y*n+x)*4;d.data[i]=(-a/l*.5+.5)*255;d.data[i+1]=(b/l*.5+.5)*255;d.data[i+2]=(1/l*.5+.5)*255;d.data[i+3]=255}c.putImageData(d,0,0)}),false)}
 const tnoise=(x,y,f)=>{const a=noise(x*f,y*f),b=noise((x-1)*f,y*f),c=noise(x*f,(y-1)*f),d=noise((x-1)*f,(y-1)*f);return lerp(lerp(a,b,x),lerp(c,d,x),y)};
 
-const W={chunks:[],lamps:[],scene:null};
+const W={wt:{value:0},gust:{value:.4},chunks:[],lamps:[],scene:null};
 function radial(){return tex(cv(64,64,c=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,255,255,.5)');g.addColorStop(.5,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}),true,false)}
 
 function buildTerrain(sc){
@@ -115,7 +115,7 @@ function treeGeo(v){const b=new Builder(),n=11,L=v?6:5,H=v?9.5:7;b.add('t',new T
       const s1=w<3?0xe9f0f8:0x3f5a50,s2=w<4?0xf4f8fd:0x56736a;b.quad('t',A,A1,C1,C,s1);b.tri('t',A1,T,C1,s2);b.tri('t',A,C,[0,y+h*.18,0],0x1f322d)}}
   return b.geo('t',25)}
 function buildForest(sc){
-  const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,side:THREE.DoubleSide}),gs=[treeGeo(0),treeGeo(1)];
+  const mat=PBR.sway(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,side:THREE.DoubleSide})),stone=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}),gs=[treeGeo(0),treeGeo(1)];
   const rb=new Builder(),rg=new THREE.IcosahedronGeometry(1,1),rp=rg.attributes.position;for(let i=0;i<rp.count;i++){const x=rp.getX(i),y=rp.getY(i),z=rp.getZ(i),q=1+noise(x*1.7+4,z*1.7+y)*.45;rp.setXYZ(i,x*q,y*q*.75,z*q)}
   for(let i=0;i<rp.count;i+=3){const P=k=>[rp.getX(i+k),rp.getY(i+k),rp.getZ(i+k)],y=(P(0)[1]+P(1)[1]+P(2)[1])/3;rb.tri('r',P(0),P(1),P(2),y>.25?0xf0f5fb:0x5d646d)}
   gs.push(rb.geo('r',20));const C=10,cs=SIZE/C,L={},want=TOUCH?6500:9500;
@@ -126,7 +126,7 @@ function buildForest(sc){
     const r=rnd()<.06,s=r?rr2(.5,1.9):rr2(.75,1.5);put(r?2:rnd()<.55?1:0,x,z,s);addCirc(x,z,r?s*.9:.35);n++}
   for(let i=0;i<26;i++){const x=45+90-90*0+rr2(-32,32),z=-45+rr2(-32,32);if(Math.abs(x-135)>7||Math.abs(z+45)>7){put(i%2,x,z,rr2(.6,1));addCirc(x,z,.35)}}
   const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),U=V3(0,1,0);
-  for(const c in L)L[c].forEach((a,k)=>{if(!a.length)return;const im=new THREE.InstancedMesh(gs[k],mat,a.length);a.forEach(([x,z,s],i)=>{im.setMatrixAt(i,M.compose(V3(x,ground(x,z)-.15,z),Q.setFromAxisAngle(U,rnd()*6.3),V3(s,s*(k<2?rr2(.85,1.25):1),s)))});im.castShadow=k<2;im.receiveShadow=true;im.computeBoundingSphere();sc.add(im);W.chunks.push({o:im,x:(+c%C+.5)*cs-HALF,z:(Math.floor(c/C)+.5)*cs-HALF,far:TOUCH?620:760})})}
+  for(const c in L)L[c].forEach((a,k)=>{if(!a.length)return;const im=new THREE.InstancedMesh(gs[k],k<2?mat:stone,a.length);a.forEach(([x,z,s],i)=>{im.setMatrixAt(i,M.compose(V3(x,ground(x,z)-.15,z),Q.setFromAxisAngle(U,rnd()*6.3),V3(s,s*(k<2?rr2(.85,1.25):1),s)))});im.castShadow=k<2;im.receiveShadow=true;im.computeBoundingSphere();sc.add(im);W.chunks.push({o:im,x:(+c%C+.5)*cs-HALF,z:(Math.floor(c/C)+.5)*cs-HALF,far:TOUCH?620:760})})}
 
 const SIGNS=['चाय नाश्ता','मैकेनिक','गरम कपड़े','किताब घर','मिठाई','जूते घर','ढाबा','दवाखाना'];
 function buildTown(sc){

@@ -25,6 +25,12 @@ PBR.trim=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#i
 PBR.paint=m=>{m.onBeforeCompile=s=>{s.vertexShader='varying vec3 dP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ndP=position;');
   s.fragmentShader='varying vec3 dP;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   {vec3 c=floor(dP*420.);vec3 f=fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5)-.5;normal=normalize(normal+f*.22*clamp(1.-length(vViewPosition)/8.,0.,1.));}`)};m.customProgramCacheKey=()=>'paint';return m};
+// Soft wind: trees bend from the trunk up, each with its own phase. W.gust and W.wt are shared uniforms.
+PBR.sway=m=>{m.onBeforeCompile=s=>{s.uniforms.wt=W.wt;s.uniforms.gust=W.gust;s.vertexShader='uniform float wt,gust;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  #ifdef USE_INSTANCING
+  {vec2 o=instanceMatrix[3].xz;float ph=o.x*.045+o.y*.03,h=position.y*.1,b=(gust*.34+.16*sin(wt*1.5+ph*4.)*(.35+gust)+.05*sin(wt*4.1+o.x+position.y*.8)*gust)*h*h;
+  mat3 R=mat3(instanceMatrix);transformed+=transpose(R)*vec3(.92,0.,.4)*b/dot(R[0],R[0]);}
+  #endif`)};m.customProgramCacheKey=()=>'sway';return m};
 PBR.init=()=>{const T=tnoise;
   PBR.rock=PBR.detail(256,(x,y)=>Math.abs(T(x,y,5))+.6*Math.abs(T(x,y,13))+.3*T(x,y,40),(x,y,h)=>.6+h*.4,7);
   PBR.plank=PBR.detail(256,(x,y)=>{const p=y*4%1;return(p<.05||p>.95?-.5:0)+.18*Math.sin((y*4+T(x,y,4)*.25)*60)*.35+.2*T(x,y,60)},(x,y,h)=>.75+h*.4,3);
