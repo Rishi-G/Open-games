@@ -1,0 +1,31 @@
+// PBR surfaces, generated in the browser: albedo + normal + packed AO/roughness/metalness maps,
+// plus triplanar detail for geometry that carries no UVs.
+const PBR={};
+// Reads an albedo canvas and derives matching maps. f(lum,r,g,b) returns [height, ao, roughness, metalness], all 0..1.
+PBR.derive=(canvas,f,str)=>{const w=canvas.width,h=canvas.height,s=canvas.getContext('2d').getImageData(0,0,w,h).data,H=new Float32Array(w*h),mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  const oc=mk(),nc=mk(),ox=oc.getContext('2d'),nx=nc.getContext('2d'),o=ox.createImageData(w,h),n=nx.createImageData(w,h);
+  for(let i=0;i<w*h;i++){const k=i*4,r=s[k]/255,g=s[k+1]/255,b=s[k+2]/255,q=f(r*.3+g*.59+b*.11,r,g,b);H[i]=q[0];o.data[k]=q[1]*255;o.data[k+1]=q[2]*255;o.data[k+2]=q[3]*255;o.data[k+3]=255}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=(H[y*w+(x+1)%w]-H[y*w+(x+w-1)%w])*str,b=(H[((y+1)%h)*w+x]-H[((y+h-1)%h)*w+x])*str,l=Math.hypot(a,b,1),k=(y*w+x)*4;n.data[k]=(-a/l*.5+.5)*255;n.data[k+1]=(b/l*.5+.5)*255;n.data[k+2]=(1/l*.5+.5)*255;n.data[k+3]=255}
+  ox.putImageData(o,0,0);nx.putImageData(n,0,0);const orm=tex(oc,false),normalMap=tex(nc,false);return{normalMap,aoMap:orm,roughnessMap:orm,metalnessMap:orm,roughness:1,metalness:1}};
+// Tiling detail: normal in rgb, roughness in alpha. h(x,y) and r(x,y,h) take 0..1 coordinates.
+PBR.detail=(n,h,r,str)=>{const H=new Float32Array(n*n),d=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++)H[y*n+x]=h(x/n,y/n);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const a=(H[y*n+(x+1)%n]-H[y*n+(x+n-1)%n])*str,b=(H[((y+1)%n)*n+x]-H[((y+n-1)%n)*n+x])*str,l=Math.hypot(a,b,1),k=(y*n+x)*4;d[k]=(-a/l*.5+.5)*255;d[k+1]=(-b/l*.5+.5)*255;d[k+2]=(1/l*.5+.5)*255;d[k+3]=clamp(r(x/n,y/n,H[y*n+x]),0,1)*255}
+  const t=new THREE.DataTexture(d,n,n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t};
+// Projects a detail texture along the three axes. mask is GLSL that may read vColor.
+PBR.triplanar=(m,t,scale,str,mask='1.',local=false)=>{m.onBeforeCompile=s=>{s.uniforms.dT={value:t};
+  s.vertexShader='varying vec3 dP,dN;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n${local?'dP=position;dN=normal;':'dP=(modelMatrix*vec4(position,1.)).xyz;dN=mat3(modelMatrix)*normal;'}`);
+  s.fragmentShader='varying vec3 dP,dN;uniform sampler2D dT;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  {float dk=${mask};vec3 w=pow(abs(normalize(dN)),vec3(4.));w/=w.x+w.y+w.z;vec3 q=dP*${scale.toFixed(3)};vec4 a=texture2D(dT,q.zy),b=texture2D(dT,q.xz),c=texture2D(dT,q.xy);
+  vec3 u=vec3(0.,a.y-.5,a.x-.5)*w.x+vec3(b.x-.5,0.,b.y-.5)*w.y+vec3(c.x-.5,c.y-.5,0.)*w.z;normal=normalize(normal+mat3(viewMatrix)*u*${(str*2).toFixed(3)}*dk);
+  roughnessFactor=clamp(roughnessFactor*mix(1.,mix(.55,1.25,a.a*w.x+b.a*w.y+c.a*w.z),dk),.04,1.);}`)};m.customProgramCacheKey=()=>'tri'+scale+str+mask+local;return m};
+// Vehicle trim: the vertex colour decides whether a part is chrome, cast metal, rubber or plate.
+PBR.trim=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+  {float l=dot(vColor.rgb,vec3(.3,.59,.11)),k=smoothstep(.07,.3,l)*(1.-smoothstep(.69,.73,l));metalnessFactor=k;roughnessFactor=mix(.68,.17,k);if(l>.71)roughnessFactor=.4;}`)};m.customProgramCacheKey=()=>'trim';return m};
+// Car paint: metallic flakes under a smooth clear coat.
+PBR.paint=m=>{m.onBeforeCompile=s=>{s.vertexShader='varying vec3 dP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ndP=position;');
+  s.fragmentShader='varying vec3 dP;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  {vec3 c=floor(dP*420.);vec3 f=fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5)-.5;normal=normalize(normal+f*.22*clamp(1.-length(vViewPosition)/8.,0.,1.));}`)};m.customProgramCacheKey=()=>'paint';return m};
+PBR.init=()=>{const T=tnoise;
+  PBR.rock=PBR.detail(256,(x,y)=>Math.abs(T(x,y,5))+.6*Math.abs(T(x,y,13))+.3*T(x,y,40),(x,y,h)=>.6+h*.4,7);
+  PBR.plank=PBR.detail(256,(x,y)=>{const p=y*4%1;return(p<.05||p>.95?-.5:0)+.18*Math.sin((y*4+T(x,y,4)*.25)*60)*.35+.2*T(x,y,60)},(x,y,h)=>.75+h*.4,3);
+  PBR.cloth=PBR.detail(128,(x,y)=>.5*Math.sin(x*Math.PI*64)*Math.sin(y*Math.PI*64)+.6*T(x,y,6),()=>.85,1.6)};
