@@ -144,7 +144,8 @@ function carGeo(m){
     return m.ev||m.type==='super'?['glass']:['paint']});
   // cabin seen through the glass
   {const y=belt,IN=m.type==='bus'?0x2b3a55:['super','coupe'].includes(m.type)?0x5a1a16:0x3b332c,xw=W*nar*.5;b.box('trim',0x0d0f11,0,y+.032,(fb+rb)/2,W*.8,.02,fb-rb-.06);b.box('trim',0x23262a,0,H-.03,(fr+rr)/2,xw*1.72,.03,fr-rr);
-   b.box('trim',0x16191c,0,y+.06,fb-.36,W*.76,.11,.4);b.add('trim',new THREE.TorusGeometry(.17,.017,8,22),0x101214,-W*.2,y+.12,fb-.66,-.35);
+   b.box('trim',0x16191c,0,y+.06,fb-.36,W*.76,.11,.4);const lo=RH<.5?.09:0;m.sw=[-W*.2,y+.08-lo,fb-.68];b.add('sw',new THREE.TorusGeometry(.18,.017,10,30),0x101214);b.ball('sw',0x1a1d20,0,0,.012,.062,.055,.03);for(const a of[0,Math.PI,-Math.PI/2])b.tube('sw',a<0?0x9aa2a8:0x1a1d20,[Math.cos(a)*.04,Math.sin(a)*.04,.01],[Math.cos(a)*.175,Math.sin(a)*.175,0],.015,.011);b.box('sw',0xc6401c,0,.18,-.002,.03,.037,.037);
+   b.tube('trim',0x16191c,[m.sw[0],y+.08,fb-.66],[m.sw[0],y+.02,fb-.4],.03);b.box('trim',0x101214,m.sw[0],y+.15-lo,fb-.4,.36,.1,.12,.15);for(const s of[1,-1]){b.add('trim',new THREE.TorusGeometry(.04,.004,6,20),0xc9d0d6,m.sw[0]+s*.075,y+.155-lo,fb-.465,.15);b.tube('trim',0x1b1e21,[s*wid(fb)*.86,y,fb-.03],[s*W*nar*.47,H-.05,fr],.03)}b.box('trim',0x07090b,0,y+.17-lo,fb-.44,.25,.14,.02,.1);
    const seat=(x,z,w)=>{const t=Math.min(H-.2,y+.5);b.ball('trim',IN,x,(y+t)/2-.1,z,w,(t-y)/2+.14,.09,-.16);b.ball('trim',IN,x,t-.03,z-.05,w*.52,.09,.055,-.1)};
    const z0=Math.max(fb-1.2,(fr+rr)/2-.1);for(const s of[1,-1])seat(s*W*.2,z0,W*.125);if(two&&m.type!=='pickup')for(let z=z0-.95;z>rr+.15;z-=.85)for(const s of[1,-1])seat(s*W*.21,z,W*.15);
    const dy=Math.min(H-.2,y+.42);b.ball('rider',0x2b3440,-W*.2,y+.06,z0+.13,.22,.24,.13);b.ball('rider',0xb98563,-W*.2,dy,z0+.17,.088,.115,.1);b.ball('rider',0x17120f,-W*.2,dy+.045,z0+.15,.096,.09,.105);
@@ -265,7 +266,7 @@ function makeVehicle(id,ci,opt={}){
   if(!G){const b=m.bike?bikeGeo(m):carGeo(m);G=GEO[id]={arm:b.arm};for(const k in b.m)G[k]=b.geo(k);G.wheel=m.bike?wheelGeo(m.r,m.type==='cruiser'?.16:.13,m.type==='classic'||m.type==='cruiser'?18:m.type==='adv'?14:m.type==='roadster'?7:6,true):wheelGeo(m.r,m.r*.68,m.sp)}
   const root=new THREE.Group(),lean=new THREE.Group(),body=new THREE.Group();root.add(lean);lean.add(body);
   const v={id,m,ci,root,lean,body,wheels:[],x:0,y:0,z:0,yaw:0,vx:0,vz:0,vy:0,steer:0,pitch:0,roll:0,spin:0,bodyRoll:0,bodyPitch:0,speed:0,parts:{}};
-  for(const k of['paint','trim','glass','head','tail','snow','rider'])if(G[k]){const me=new THREE.Mesh(G[k],k==='paint'?MAT.paint[ci]:MAT[k]);me.castShadow=k!=='head'&&k!=='tail';me.receiveShadow=k==='paint'||k==='trim';if(k==='glass'){me.castShadow=false;me.renderOrder=6}v.parts[k]=me;body.add(me)}
+  for(const k of['paint','trim','glass','head','tail','snow','rider','sw'])if(G[k]){const me=new THREE.Mesh(G[k],k==='paint'?MAT.paint[ci]:MAT[k==='sw'?'trim':k]);me.castShadow=k!=='head'&&k!=='tail'&&k!=='sw';if(k==='sw')me.position.set(...m.sw);me.receiveShadow=k==='paint'||k==='trim';if(k==='glass'){me.castShadow=false;me.renderOrder=6}v.parts[k]=me;body.add(me)}
   if(m.bike){const hy=m.type==='sport'?.86:m.type==='adv'?1.12:m.type==='cruiser'?1.02:1,rake=m.type==='cruiser'?.62:m.type==='sport'?.38:.44,hz=m.zf-rake*(hy-m.r)*.92;
     v.pivot=V3(0,hy,hz);v.axis=V3(0,hy-m.r,hz-m.zf).normalize();v.fork=new THREE.Group();v.fork.position.copy(v.pivot);v.front=new THREE.Group();v.front.position.copy(v.pivot).negate();v.fork.add(v.front);lean.add(v.fork);
     for(const k of['paint','trim','glass','head'])if(G['f_'+k]){const me=new THREE.Mesh(G['f_'+k],k==='paint'?MAT.paint[ci]:MAT[k]);me.castShadow=k==='paint'||k==='trim';if(k==='glass')me.renderOrder=6;v.parts['f_'+k]=me;v.front.add(me)}
@@ -282,5 +283,5 @@ function steerBike(v){if(Math.abs(v.steer-v.ls)<.002)return;v.ls=v.steer;v.fork.
   for(const[s,U,Lo,H]of v.arms){const S=V3(s*.21,sh[1]-.02,sh[2]),h=V3(s*hand[0],hand[1],hand[2]).sub(v.pivot).applyQuaternion(v.fork.quaternion).add(v.pivot),E=V3(s*(hand[0]*.5+.19),(S.y+h.y)/2-.09,(S.z+h.z)/2-.05);seg(U,S,E);seg(Lo,E,h);H.position.copy(h)}}
 const setPaint=(v,ci)=>{v.ci=ci;if(v.parts.f_paint)v.parts.f_paint.material=MAT.paint[ci];v.parts.paint.material=MAT.paint[ci]};
 function poseVehicle(v){v.root.position.set(v.x,v.y,v.z);v.root.rotation.set(-v.pitch,v.yaw,v.roll,'YXZ');
-  if(v.m.bike){v.lean.rotation.z=v.bodyRoll;steerBike(v)}else{v.body.rotation.z=v.bodyRoll;v.body.rotation.x=v.bodyPitch}
+  if(v.m.bike){v.lean.rotation.z=v.bodyRoll;steerBike(v)}else{if(v.parts.sw)v.parts.sw.rotation.set(.38,0,-(v.sw??v.steer*3));v.body.rotation.z=v.bodyRoll;v.body.rotation.x=v.bodyPitch}
   for(const w of v.wheels){w.w.rotation.x=v.spin;if(w.front&&!v.m.bike)w.p.rotation.y=v.steer}}
