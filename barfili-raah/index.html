@@ -14,7 +14,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
-#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(12,24,38,.42))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* start */
 #start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:24px clamp(20px,6vw,72px) clamp(28px,7vh,72px);background:linear-gradient(180deg,rgba(20,34,47,.1) 30%,rgba(16,28,40,.82));z-index:9}
@@ -84,7 +83,7 @@ body.car #enter{bottom:216px}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas><div id="vig"></div>
+<canvas id="c"></canvas>
 <div id="hud" hidden>
  <div id="top"><button id="bG">Change Vehicle</button><button id="bN">Next</button><button id="bC">Camera</button><button id="bS">Sound On</button><button id="bR">Reset</button></div>
  <button id="mini" aria-label="Open map"><canvas id="mc" width="248" height="248"></canvas></button>
@@ -138,6 +137,7 @@ body.car #enter{bottom:216px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="vehicles.js"></script>
 <script src="world.js"></script>
+<script src="fx.js"></script>
 <script src="pbr.js"></script>
 <script src="game.js"></script>
 </body>

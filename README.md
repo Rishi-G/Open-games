@@ -14,6 +14,15 @@ Browser में चलने वाले ओपन वर्ल्ड गे�
 - क्लासिक बाइक्स पर सिंगल सिलिंडर वाली डग-डग आवाज़
 - PBR मटेरियल: albedo, normal, AO, roughness और metalness maps, सब कोड से बनते हैं
 
+### ग्राफ़िक्स
+
+1. Instancing: गाड़ियाँ, पेड़, खिड़की की सिल, AC, बालकनी और खंभे एक साथ बनते हैं
+2. PBR: ईंट, ज़ंग, खरोंच, बर्फ़, गीली सड़क
+3. Planar reflections: गीली सड़क शीशे जैसी दिखती है
+4. Emissive bloom: साइन बोर्ड, लाइट और सूरज चमकते हैं
+5. Volumetric light: धूप की किरणें shadow map से बनती हैं
+6. Color grading: shadows में teal, mids में गर्म रंग
+
 ### चलाना
 
 ```sh
@@ -32,6 +41,7 @@ WASD चलाना, Space हैंडब्रेक, E उतरना य�
 | फ़ाइल | काम |
 |---|---|
 | `pbr.js` | PBR मैप और शेडर |
+| `fx.js` | instancing, planar और cube reflections, bloom, volumetric light, color grading |
 | `vehicles.js` | सारी गाड़ियों के मॉडल |
 | `world.js` | ज़मीन, सड़कें, शहर, जंगल, आसमान |
 | `game.js` | ड्राइविंग, ट्रैफ़िक, कैमरा, काम, आवाज़ |

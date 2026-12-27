@@ -257,12 +257,13 @@ function bikeGeo(m){
   }
   return b}
 
-const GEO={},MAT={};
+let PAINTC=[];const GEO={},MAT={};
 function initMats(){const S=o=>new THREE.MeshStandardMaterial(o);
   MAT.trim=PBR.trim(S({vertexColors:true,envMapIntensity:1.25}));MAT.glass=S({color:0x0c1518,roughness:.03,metalness:.7,envMapIntensity:2,transparent:true,opacity:.6,depthWrite:false});
-  MAT.head=PBR.lens(S({color:0xb9c4cc,emissive:0xfff1d8,emissiveIntensity:1.5,roughness:.08,metalness:.5}),24);MAT.tail=PBR.lens(S({color:0x7a0a0a,emissive:0xff1a10,emissiveIntensity:.8,roughness:.12}),38);MAT.brake=PBR.lens(S({color:0x7a0a0a,emissive:0xff2a18,emissiveIntensity:3.4,roughness:.12}),38);
+  MAT.head=PBR.lens(S({color:0xb9c4cc,emissive:0xfff1d8,emissiveIntensity:1.5,roughness:.08,metalness:.5}),24);MAT.tail=PBR.lens(S({color:0x7a0a0a,emissive:0xff1a10,emissiveIntensity:.8,roughness:.12}),38);MAT.brake=PBR.lens(S({color:0x7a0a0a,emissive:0xff0d06,emissiveIntensity:2.3,roughness:.12}),38);
   MAT.rider=PBR.triplanar(S({vertexColors:true,roughness:.8}),PBR.cloth,5,.5,'1.',true);MAT.snow=PBR.triplanar(S({color:0xf4f8ff,roughness:.9}),PBR.rock,.9,.5,'1.',true);MAT.wheel=PBR.trim(S({vertexColors:true,envMapIntensity:1.25}),1);
   MAT.paint=PAINT.map((c,i)=>PBR.paint(new THREE.MeshPhysicalMaterial({color:c,roughness:.36,metalness:i===1||i===7?.12:.55,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.5})));
+  MAT.ipaint=[.55,.12].map(me=>PBR.paint(new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.36,metalness:me,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.5})));PAINTC=PAINT.map(c=>new THREE.Color(c));
   const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,6,32,32,32);g.addColorStop(0,'rgba(2,4,8,.85)');g.addColorStop(.6,'rgba(2,4,8,.5)');g.addColorStop(1,'rgba(2,4,8,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
   MAT.blob=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6})}
 
@@ -287,6 +288,6 @@ function steerBike(v){if(Math.abs(v.steer-v.ls)<.002)return;v.ls=v.steer;v.fork.
   const seg=(me,a,b)=>{_d.copy(b).sub(a);const l=_d.length();me.position.copy(a);me.quaternion.setFromUnitVectors(_u,_d.divideScalar(l));me.scale.set(1,l,1)};
   for(const[s,U,Lo,H]of v.arms){const S=V3(s*.21,sh[1]-.02,sh[2]),h=V3(s*hand[0],hand[1],hand[2]).sub(v.pivot).applyQuaternion(v.fork.quaternion).add(v.pivot),E=V3(s*(hand[0]*.5+.19),(S.y+h.y)/2-.09,(S.z+h.z)/2-.05);seg(U,S,E);seg(Lo,E,h);H.position.copy(h)}}
 const setPaint=(v,ci)=>{v.ci=ci;if(v.parts.f_paint)v.parts.f_paint.material=MAT.paint[ci];v.parts.paint.material=MAT.paint[ci]};
-function poseVehicle(v){v.root.position.set(v.x,v.y,v.z);v.root.rotation.set(-v.pitch,v.yaw,v.roll,'YXZ');
+function poseVehicle(v){v.moved=true;v.root.position.set(v.x,v.y,v.z);v.root.rotation.set(-v.pitch,v.yaw,v.roll,'YXZ');
   if(v.m.bike){v.lean.rotation.z=v.bodyRoll;steerBike(v)}else{if(v.parts.sw)v.parts.sw.rotation.set(.38,0,-(v.sw??v.steer*3));v.body.rotation.z=v.bodyRoll;v.body.rotation.x=v.bodyPitch}
   for(const w of v.wheels){w.w.rotation.x=v.spin;if(w.front&&!v.m.bike)w.p.rotation.y=v.steer}}
