@@ -129,7 +129,9 @@ function buildForest(sc){
   const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),U=V3(0,1,0);
   for(const c in L)L[c].forEach((a,k)=>{if(!a.length)return;const im=new THREE.InstancedMesh(gs[k],k<2?mat:stone,a.length);a.forEach(([x,z,s],i)=>{im.setMatrixAt(i,M.compose(V3(x,ground(x,z)-.15,z),Q.setFromAxisAngle(U,rnd()*6.3),V3(s,s*(k<2?rr2(.85,1.25):1),s)))});im.castShadow=k<2;im.receiveShadow=true;im.computeBoundingSphere();sc.add(im);W.chunks.push({o:im,x:(+c%C+.5)*cs-HALF,z:(Math.floor(c/C)+.5)*cs-HALF,far:TOUCH?430:680})})}
 
-const SIGNS=['चाय नाश्ता','मैकेनिक','गरम कपड़े','किताब घर','मिठाई','जूते घर','ढाबा','दवाखाना'];
+const along=(P,i,off)=>{const n=P.length,a=P[(i-1+n)%n],c=P[(i+1)%n],p=P[(i+n)%n],l=Math.hypot(c[0]-a[0],c[1]-a[1]),dx=(c[0]-a[0])/l,dz=(c[1]-a[1])/l;return[p[0]+dz*off,p[1]-dx*off,Math.atan2(-dz*off,dx*off),Math.atan2(dx,dz)]};
+const CITY2=Math.round(LOOP.length*7.9/12);
+const SIGNS=['Tea & Snacks','Mechanic','Woollens','Book House','Sweets','Shoe Store','Dhaba','Pharmacy'];
 function buildTown(sc){
   const F=[],E=[];
   const face=(n,style)=>{const S=512,q=S/4;const a=cv(S,S,c=>{c.fillStyle='#e9e6e2';c.fillRect(0,0,S,S);if(style===1)for(let y=0;y<S;y+=8){c.fillStyle=`rgba(90,60,50,${y%16?.12:.2})`;c.fillRect(0,y,S,2)}for(let i=0;i<900;i++){c.fillStyle=`rgba(70,75,85,${rnd()*.06})`;c.fillRect(rnd()*S,rnd()*S,rr2(4,40),rr2(2,30))}
@@ -141,8 +143,8 @@ function buildTown(sc){
     const S=512,a=cv(S,128,c=>{c.fillStyle='#39434c';c.fillRect(0,0,S,128);for(let i=0;i<4;i++){c.fillStyle='#212c35';c.fillRect(i*128+8,26,112,92);c.fillStyle='#59646d';c.fillRect(i*128+80,26,4,92)}}),e=cv(S,128,c=>{c.fillStyle='#000';c.fillRect(0,0,S,128);for(let i=0;i<4;i++){if(i===2)continue;const g=c.createLinearGradient(0,26,0,118);g.addColorStop(0,'#ffd79a');g.addColorStop(1,'#8a4a1c');c.fillStyle=g;c.fillRect(i*128+8,26,112,92);c.fillStyle='rgba(30,14,6,.65)';for(let k=0;k<6;k++)c.fillRect(i*128+14+k*17,rr2(70,92),10,40);c.fillStyle='#000';c.fillRect(i*128+80,26,4,92)}});
     F.push(new THREE.MeshStandardMaterial({map:tex(a),...PBR.derive(a,l=>l<.2?[.1,.9,.06,.5]:[.6,1,.35,.8],2),emissiveMap:tex(e),emissive:0xffffff,emissiveIntensity:1,vertexColors:true}));E.push({p:[],n:[],u:[],c:[],i:[]})}
   const col=new THREE.Color();
-  const wall=(k,x,z,w,d,y0,y1,c,us,vs)=>{const o=E[k],P=[[x+w/2,z-d/2,x-w/2,z-d/2,0,-1,w],[x-w/2,z+d/2,x+w/2,z+d/2,0,1,w],[x-w/2,z-d/2,x-w/2,z+d/2,-1,0,d],[x+w/2,z+d/2,x+w/2,z-d/2,1,0,d]],u0=(rnd()*4|0)/4;col.set(c);
-    for(const[ax,az,bx,bz,nx,nz,l]of P){const b=o.p.length/3,U=Math.max(1,Math.round(l/us*4))/4,V=(y1-y0)/vs;o.p.push(ax,y0,az,bx,y0,bz,bx,y1,bz,ax,y1,az);for(let i=0;i<4;i++){o.n.push(nx,0,nz);o.c.push(col.r,col.g,col.b)}o.u.push(u0,1,u0+U,1,u0+U,1+V,u0,1+V);o.i.push(b,b+1,b+2,b,b+2,b+3)}};
+  const wall=(k,x,z,w,d,y0,y1,c,us,vs,ry=0)=>{const RC=Math.cos(ry),RS=Math.sin(ry),o=E[k],P=[[x+w/2,z-d/2,x-w/2,z-d/2,0,-1,w],[x-w/2,z+d/2,x+w/2,z+d/2,0,1,w],[x-w/2,z-d/2,x-w/2,z+d/2,-1,0,d],[x+w/2,z+d/2,x+w/2,z-d/2,1,0,d]],u0=(rnd()*4|0)/4;col.set(c);
+    for(const[ax0,az0,bx0,bz0,nx0,nz0,l]of P){const T=(a,b)=>[x+(a-x)*RC+(b-z)*RS,z-(a-x)*RS+(b-z)*RC],[ax,az]=T(ax0,az0),[bx,bz]=T(bx0,bz0),nx=nx0*RC+nz0*RS,nz=nz0*RC-nx0*RS;const b=o.p.length/3,U=Math.max(1,Math.round(l/us*4))/4,V=(y1-y0)/vs;o.p.push(ax,y0,az,bx,y0,bz,bx,y1,bz,ax,y1,az);for(let i=0;i<4;i++){o.n.push(nx,0,nz);o.c.push(col.r,col.g,col.b)}o.u.push(u0,1,u0+U,1,u0+U,1+V,u0,1+V);o.i.push(b,b+1,b+2,b,b+2,b+3)}};
   const b=new Builder(),WC=[0xc98b6a,0xd9c4a0,0x8fa6b2,0xb56a58,0xe2ddd2,0x9aa38a,0xc7a2a0,0x7d8b99],SN=0xf1f6fc,sg=[];
   for(let i=-2;i<2;i++)for(let j=-2;j<2;j++){const cx=i*90+45,cz=j*90+45;b.box('g',0xb9c3cd,cx,.02,cz,76,.2,76);b.box('g',0xe6edf5,cx,.05,cz,71,.18,71);
     if(i===0&&j===0){W.show=[cx,cz];continue}if(i===1&&j===-1)continue;
@@ -152,12 +154,18 @@ function buildTown(sc){
       if(rnd()<.6){const tx=x+rr2(-5,5),tz=z+rr2(-5,5);b.add('g',new THREE.CylinderGeometry(1,1.05,1.7,14),0x22272c,tx,h+1.5,tz);b.add('g',new THREE.CylinderGeometry(1,1.02,.25,14),SN,tx,h+2.45,tz)}
       if(rnd()<.5)b.box('g',0x7c858d,x+rr2(-4,4),h+1.2,z+rr2(-4,4),2.2,1.6,1.8);
       addBox(x,z,w/2,d/2);const s=rnd()*8|0;if(q)sg.push([x,z+q*(d/2+.58),q>0?0:Math.PI,s,Math.min(w*.5,9)]);else sg.push([x+p*(w/2+.58),z,p*Math.PI/2,s,Math.min(d*.5,9)])}}
+  // second city: tall blocks lining the highway
+  for(let i=-9;i<=9;i++)for(const s of[1,-1]){if(Math.abs(i)===4)continue;const w=rr2(19,23),d=rr2(15,18),q=along(LOOP,CITY2+i*5,s*(13.5+d/2)),[x,z,ry]=q,y=Math.min(ground(x,z),ground(...along(LOOP,CITY2+i*5,s*8)))-.1,fl=2+(rnd()*7|0),h=y+3.6+fl*3.2,T=new THREE.Matrix4().compose(V3(x,0,z),new THREE.Quaternion().setFromAxisAngle(V3(0,1,0),ry),V3(1,1,1));
+    const B=(col,px,py,pz,sx,sy,sz)=>b.addM('g',Builder.unit,col,new THREE.Matrix4().compose(V3(px,py,pz),new THREE.Quaternion(),V3(sx,sy,sz)).premultiply(T));
+    B(0x8a929a,0,y-1.5,0,w+.4,3.4,d+.4);B(0xb9c3cd,0,y+.02,0,w+2.2,.24,d+5);wall(3,x,z,w-.5,d-.5,y,y+3.6,0xffffff,12,3.5,ry);wall(rnd()*3|0,x,z,w,d,y+3.6,h,WC[rnd()*8|0],12,12.8,ry);
+    B(0xaab2ba,0,y+3.62,0,w+1.1,.16,d+1.1);B(SN,0,y+3.78,0,w+1,.18,d+1);B(0x8a929a,0,h+.1,0,w+.5,.5,d+.5);B(SN,0,h+.48,0,w+.3,.42,d+.3);if(rnd()<.6)B(0x22272c,rr2(-4,4),h+1.4,rr2(-3,3),2,1.7,2);
+    addBox(x,z,w/2,d/2,ry);sg.push([x+Math.sin(ry)*(d/2+.58),z+Math.cos(ry)*(d/2+.58),ry,rnd()*8|0,9,y+4.5])}
   E.forEach((o,k)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(o.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(o.c,3));g.setIndex(o.i);const m=new THREE.Mesh(g,F[k]);m.castShadow=m.receiveShadow=true;sc.add(m)});W.face=F;
   // signs
   const SC=['#9c2b1f','#1d4d72','#7a3a63','#1f5c46','#b1541a','#38424c','#8d1f33','#e8edf1'];
   const st=tex(cv(1024,1024,c=>{c.textAlign='center';c.textBaseline='middle';SIGNS.forEach((s,i)=>{c.fillStyle=SC[i];c.fillRect(0,i*128,1024,128);c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=5;c.strokeRect(9,i*128+9,1006,110);c.fillStyle=i===7?'#b01c22':'#fff4dc';c.font='700 78px Mukta,"Noto Sans Devanagari",sans-serif';c.fillText(s,512,i*128+70)})}),true,false);
   const sp=[],su=[],sn=[],si=[];const sign=(x,y,z,ry,s,w,h=1.1)=>{const c=Math.cos(ry),q=Math.sin(ry),k=sp.length/3;for(const[a,e]of[[-1,-1],[1,-1],[1,1],[-1,1]]){sp.push(x+c*a*w/2,y+e*h/2,z-q*a*w/2);sn.push(q,0,c);su.push((a+1)/2,1-(s+(1-e)/2)/8)}si.push(k,k+1,k+2,k,k+2,k+3)};
-  sg.forEach(q=>sign(q[0],3.05+1.45,q[1],q[2],q[3],q[4]));W.sign=sign;
+  sg.forEach(q=>sign(q[0],q[5]||4.5,q[1],q[2],q[3],q[4]));W.sign=sign;
   W.finishSigns=()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(sn,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(su,2));g.setIndex(si);sc.add(new THREE.Mesh(g,W.signMat=new THREE.MeshStandardMaterial({map:st,emissiveMap:st,emissive:0xffffff,emissiveIntensity:.35,roughness:.6,side:THREE.DoubleSide})))};
   W.b=b;
   // lamps
@@ -173,14 +181,14 @@ function house(b,x,z,ry,o={}){const y=ground(x,z)-.4,w=o.w||8,d=o.d||9.5,h=o.h||
   B('g',0x2f211a,0,1.55,d/2+.04,1.15,2.1,.1);B('g',0x6d5a50,w*.22,ty+rh*.9,-d*.2,.8,1.9,.8);B('g',0xf3f7fd,w*.22,ty+rh*.9+1,-d*.2,.95,.2,.95);addBox(x,z,w/2,d/2,ry)}
 function buildOutside(sc){const b=W.b;
   // village by the loop, dhaba, cabins on the pass, hill temple
-  const along=(P,i,off)=>{const n=P.length,a=P[(i-1+n)%n],c=P[(i+1)%n],p=P[(i+n)%n],l=Math.hypot(c[0]-a[0],c[1]-a[1]),dx=(c[0]-a[0])/l,dz=(c[1]-a[1])/l;return[p[0]+dz*off,p[1]-dx*off,Math.atan2(-dz*off,dx*off),Math.atan2(dx,dz)]};W.along=along;
+  W.along=along;
   const vi=Math.round(LOOP.length*4.4/12);W.village=LOOP[vi];for(let k=-6;k<=6;k++)for(const s of[1,-1]){if(rnd()<.12)continue;const q=along(LOOP,vi+k*4,s*rr2(17,21));house(b,q[0],q[1],q[2],{w:rr2(7,9.5),d:rr2(8,11)})}
   const di=Math.round(LOOP.length*10.5/12),q=along(LOOP,di,-20);W.dhaba=LOOP[di];house(b,q[0],q[1],q[2],{w:15,d:10,h:3.8,c:0xb1541a});W.sign(q[0]+Math.sin(q[2])*5.4,ground(q[0],q[1])+4.1,q[1]+Math.cos(q[2])*5.4,q[2],6,9,1.3);
   for(const f of[.12,.2,.34,.5,.68,.8,.9]){const e=along(PASS,Math.round(PASS.length*f),(rnd()<.5?1:-1)*18);house(b,e[0],e[1],e[2])}
   const tp=along(PASS,Math.round(PASS.length*.47),-26);W.temple=PASS[Math.round(PASS.length*.47)];{const[x,z]=tp,y=ground(x,z)-.5;b.box('g',0x9d8f86,x,y+.7,z,13,1.6,13);b.box('g',0xe3cfb4,x,y+3.4,z,7,4.2,7);for(let i=0;i<9;i++){const w=7.2-i*i*.075-i*.12;b.box('g',i%2?0xd98d4c:0xe6b67c,x,y+5.8+i*.85,z,w,.86,w)}b.ball('g',0xe0a53c,x,y+13.6,z,.8,.9,.8);b.tube('g',0x6c4a2c,[x,y+13,z],[x,y+17.4,z],.06);b.tri('g',[x,y+17.3,z],[x+2.2,y+16.7,z],[x,y+16.1,z],0xf07a1c);b.tri('g',[x,y+17.3,z],[x,y+16.1,z],[x+2.2,y+16.7,z],0xf07a1c);b.box('g',0xf3f7fd,x,y+5.6,z,7.7,.22,7.7);b.box('win',0xffffff,x+Math.sin(tp[2])*3.52,y+2.9,z+Math.cos(tp[2])*3.52,1.9,2.7,1.9);addBox(x,z,6.5,6.5);W.templePos=[x,y,z]}
   const gM=new THREE.Mesh(b.geo('g',20),PBR.triplanar(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}),PBR.plank,.32,.75,'(1.-smoothstep(.3,.42,vColor.g))'));gM.castShadow=gM.receiveShadow=true;sc.add(gM);
   sc.add(new THREE.Mesh(b.geo('win',20),W.winMat=new THREE.MeshStandardMaterial({color:0x40464c,emissive:0xffb45e,emissiveIntensity:1.1,roughness:.3})));W.finishSigns();
-  for(const[P,n,o]of[[LOOP,vi,6.5]])for(let k=-24;k<=24;k+=8){const e=along(P,n+k,o+1);W.lamps.push([e[0],e[1],e[2]-Math.PI/2])}{const e=along(LOOP,di-4,-8);W.lamps.push([e[0],e[1],e[2]-Math.PI/2])}
+  for(const[P,n,o]of[[LOOP,vi,6.5],[LOOP,CITY2,6.5]])for(let k=-44;k<=44;k+=8){const e=along(P,n+k,o+1);W.lamps.push([e[0],e[1],e[2]-Math.PI/2])}{const e=along(LOOP,di-4,-8);W.lamps.push([e[0],e[1],e[2]-Math.PI/2])}
   // lamp posts
   const lb=new Builder();lb.tube('l',0x2c343b,[0,0,0],[0,6.6,0],.11,.07);lb.tube('l',0x2c343b,[0,6.5,0],[1.7,6.9,0],.05);lb.box('l',0x2c343b,1.9,6.92,0,.75,.12,.3);lb.box('l',0xf3f7fd,1.9,7.01,0,.75,.07,.32);lb.box('h',0xffffff,1.9,6.85,0,.6,.04,.22);
   const n=W.lamps.length,im=new THREE.InstancedMesh(lb.geo('l'),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}),n),ih=new THREE.InstancedMesh(lb.geo('h'),W.lampMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffc27a,emissiveIntensity:2}),n);
