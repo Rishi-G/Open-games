@@ -144,7 +144,11 @@ function carGeo(m){
     return m.ev||m.type==='super'?['glass']:['paint']});
   // cabin seen through the glass
   {const y=belt,IN=m.type==='bus'?0x2b3a55:['super','coupe'].includes(m.type)?0x5a1a16:0x3b332c,xw=W*nar*.5;b.box('trim',0x0d0f11,0,y+.032,(fb+rb)/2,W*.8,.02,fb-rb-.06);b.box('trim',0x23262a,0,H-.03,(fr+rr)/2,xw*1.72,.03,fr-rr);
-   b.box('trim',0x16191c,0,y+.06,fb-.36,W*.76,.11,.4);const lo=RH<.5?.09:0;m.sw=[-W*.2,y+.08-lo,fb-.68];b.add('sw',new THREE.TorusGeometry(.18,.017,10,30),0x101214);b.ball('sw',0x1a1d20,0,0,.012,.062,.055,.03);for(const a of[0,Math.PI,-Math.PI/2])b.tube('sw',a<0?0x9aa2a8:0x1a1d20,[Math.cos(a)*.04,Math.sin(a)*.04,.01],[Math.cos(a)*.175,Math.sin(a)*.175,0],.015,.011);b.box('sw',0xc6401c,0,.18,-.002,.03,.037,.037);
+   b.box('trim',0x16191c,0,y+.06,fb-.36,W*.76,.11,.4);const lo=RH<.5?.09:0;m.sw=[-W*.2,y+.08-lo,fb-.68];b.add('sw',new THREE.TorusGeometry(.18,.0175,14,44),0x131517);for(const a of[-.42,Math.PI-.42])b.add('sw',new THREE.TorusGeometry(.18,.0205,12,12,.84),0x1b1e21,0,0,0,0,0,a);
+   for(let i=0;i<40;i++){const a=i/40*6.283;b.box('sw',0xa8401f,Math.cos(a)*.164,Math.sin(a)*.164,-.006,.004,.011,.004,0,0,a)}
+   b.ball('sw',0x191c1f,0,-.005,.012,.078,.062,.032);b.add('sw',new THREE.TorusGeometry(.021,.0028,8,24),0xc9d0d6,0,-.004,-.021);b.ball('sw',0xc9d0d6,0,-.004,-.02,.007,.011,.003);
+   for(const e of[1,-1]){b.box('sw',0x191c1f,e*.115,.012,.008,.11,.042,.016);b.box('sw',0xb9c0c6,e*.12,-.012,-.002,.095,.006,.006);b.tube('sw',0xb9c0c6,[e*.026,-.05,.008],[e*.034,-.172,.002],.0075);for(const q of[0,1])for(const r2 of[0,1])b.box('sw',0x5d646a,e*(.088+q*.022),.008+r2*.015,-.002,.015,.01,.006)}
+   b.box('sw',0xc6401c,0,.18,0,.024,.037,.037);
    b.tube('trim',0x16191c,[m.sw[0],y+.08,fb-.66],[m.sw[0],y+.02,fb-.4],.03);b.box('trim',0x101214,m.sw[0],y+.15-lo,fb-.4,.36,.1,.12,.15);for(const s of[1,-1]){b.add('trim',new THREE.TorusGeometry(.04,.004,6,20),0xc9d0d6,m.sw[0]+s*.075,y+.155-lo,fb-.465,.15);b.tube('trim',0x1b1e21,[s*wid(fb)*.86,y,fb-.03],[s*W*nar*.47,H-.05,fr],.03)}b.box('trim',0x07090b,0,y+.17-lo,fb-.44,.25,.14,.02,.1);
    const seat=(x,z,w)=>{const t=Math.min(H-.2,y+.5);b.ball('trim',IN,x,(y+t)/2-.1,z,w,(t-y)/2+.14,.09,-.16);b.ball('trim',IN,x,t-.03,z-.05,w*.52,.09,.055,-.1)};
    const z0=Math.max(fb-1.2,(fr+rr)/2-.1);for(const s of[1,-1])seat(s*W*.2,z0,W*.125);if(two&&m.type!=='pickup')for(let z=z0-.95;z>rr+.15;z-=.85)for(const s of[1,-1])seat(s*W*.21,z,W*.15);

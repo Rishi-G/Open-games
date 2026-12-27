@@ -51,18 +51,18 @@ function makeMan(){const b=new Builder(),J=0xc23a24,g=new THREE.Group();b.tube('
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.visible=false;sc.add(g);return{g,lim,x:0,z:0,y:0,yaw:0,ph:0,sp:0}}
 
 /* ---------- driving ---------- */
-const SG=[1,.62,.2];
+const SG=[1,.74,.24];
 function drive(v,I,dt){const m=v.m,s=Math.sin(v.yaw),c=Math.cos(v.yaw),top=m.top/3.6,su=surface(v.x,v.z),gr=SG[su]*(su===1?clamp(m.gr*m.gr,.8,1.5):m.gr);
   let vl=v.vx*s+v.vz*c,vs=v.vx*c-v.vz*s;const w2=m.wb/2,hf=ground(v.x+s*w2,v.z+c*w2),hr=ground(v.x-s*w2,v.z-c*w2),hl=ground(v.x+c*m.W/2,v.z-s*m.W/2),hh=ground(v.x-c*m.W/2,v.z+s*m.W/2),gy=(hf+hr)/2,slope=(hf-hr)/m.wb;
   if(v.air===undefined)v.air=0;const on=v.y<=gy+.12;
   if(on){let a=0;if(I.thr>0)a+=vl<-1?12*I.thr:I.thr*m.a*Math.max(0,1-(vl/top)**2)*lerp(1,Math.min(1,gr*1.15),.75);if(I.brk>0)a-=vl>.6?I.brk*13*Math.min(1,gr+.12):I.brk*5*Math.max(0,1+vl/9);if(I.hb&&Math.abs(vl)>.3)a-=Math.sign(vl)*6*gr;
     a-=vl*(su===1?.13:.028)+Math.sign(vl)*Math.min(Math.abs(vl)*4,.35);a-=slope*7.2*(Math.abs(vl)>.6||I.thr||I.brk?1:0);vl+=a*dt;if(!I.thr&&!I.brk&&Math.abs(vl)<.15)vl=0;
     let yr;if(m.bike){
-      // a motorcycle turns by leaning: yaw rate = g*tan(lean)/speed; the bar only does the work at walking pace
-      const av=Math.abs(vl),was=v.ln||0,tg=I.steer*.47*clamp(gr,.4,1)*sstep(1,10,av);v.ln=was+clamp((tg-was)*Math.min(1,dt*6),-2.1*dt,2.1*dt);v.bar=(v.bar||0)+(I.steer*.4*(1-sstep(1.5,6.5,av))-(v.bar||0))*Math.min(1,dt*5);
-      yr=(vl>0?9.8*Math.tan(v.ln)/Math.max(av,6):0)+vl/m.wb*Math.tan(v.bar);const vis=av<1?v.bar:clamp(Math.atan(yr*m.wb/vl),-.4,.4);v.steer+=(vis-v.steer)*Math.min(1,dt*8);v.yr=(v.yr||0)+(yr*(I.hb?1.15:1)-(v.yr||0))*Math.min(1,dt*(su===2?3:8))}else{
-    const st=I.steer*(m.bike?.55:.6)/(1+Math.pow(Math.abs(vl)/(m.bike?17:15),1.35));v.steer+=(st-v.steer)*Math.min(1,dt*9);
-    yr=vl/m.wb*Math.tan(v.steer);const lim=12*gr/Math.max(4,Math.abs(vl))+.12;yr=clamp(yr,-lim,lim)*(I.hb?1.55:1);v.yr=(v.yr||0)+(yr-(v.yr||0))*Math.min(1,dt*(su===2?3:9))}v.yaw+=v.yr*dt;
+      // a motorcycle turns by leaning: yaw rate follows tan(lean)/speed (boosted over true g so town corners are easy); the bar only does the work at walking pace
+      const av=Math.abs(vl),was=v.ln||0,tg=I.steer*.47*clamp(gr,.4,1)*sstep(1,10,av);v.ln=was+clamp((tg-was)*Math.min(1,dt*8),-2.8*dt,2.8*dt);v.bar=(v.bar||0)+(I.steer*.46*(1-sstep(2,8,av))-(v.bar||0))*Math.min(1,dt*5);
+      yr=(vl>0?16.5*Math.tan(v.ln)/Math.max(av,5.5):0)+vl/m.wb*Math.tan(v.bar);const vis=av<1?v.bar:clamp(Math.atan(yr*m.wb/vl),-.4,.4);v.steer+=(vis-v.steer)*Math.min(1,dt*8);v.yr=(v.yr||0)+(yr*(I.hb?1.15:1)-(v.yr||0))*Math.min(1,dt*(su===2?3:8))}else{
+    const st=I.steer*.74/(1+Math.pow(Math.abs(vl)/19,1.5));v.steer+=(st-v.steer)*Math.min(1,dt*15);
+    yr=vl/m.wb*Math.tan(v.steer);const lim=17*gr/Math.max(4,Math.abs(vl))+.2;yr=clamp(yr,-lim,lim)*(I.hb?1.55:1);v.yr=(v.yr||0)+(yr-(v.yr||0))*Math.min(1,dt*(su===2?4:16))}v.yaw+=v.yr*dt;
     vs*=Math.exp(-dt*(I.hb?1.5:7.5)*gr*(m.bike?1.4:1));const s2=Math.sin(v.yaw),c2=Math.cos(v.yaw),os=vs+ -(v.yr||0)*0;v.vx=s2*vl+c2*os;v.vz=c2*vl-s2*os;
     // turning carries old momentum sideways
     const k=Math.min(1,dt*(I.hb?2.2:11)*gr);v.dx=(v.dx??v.vx)+(v.vx-(v.dx??v.vx))*k;v.dz=(v.dz??v.vz)+(v.vz-(v.dz??v.vz))*k;v.slip=(v.dx*c2-v.dz*s2)}
@@ -182,13 +182,13 @@ function initUI(){
   // steering wheel: drag it round, it centres itself when released
   const Wh=$('whl'),sv=Wh.firstElementChild,wh={a:0,id:null,l:0},ang=e=>{const r=Wh.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};G.wh=wh;
   Wh.addEventListener('pointerdown',e=>{e.preventDefault();wh.id=e.pointerId;wh.l=ang(e);try{Wh.setPointerCapture(e.pointerId)}catch(_){}});
-  Wh.addEventListener('pointermove',e=>{if(e.pointerId!==wh.id)return;const n=ang(e);let d=n-wh.l;d=Math.atan2(Math.sin(d),Math.cos(d));wh.l=n;wh.a=clamp(wh.a+d,-2.1,2.1)});
+  Wh.addEventListener('pointermove',e=>{if(e.pointerId!==wh.id)return;const n=ang(e);let d=n-wh.l;d=Math.atan2(Math.sin(d),Math.cos(d));wh.l=n;wh.a=clamp(wh.a+d*1.15,-1.9,1.9)});
   for(const n of['pointerup','pointercancel','lostpointercapture'])Wh.addEventListener(n,()=>{wh.id=null});
   G.wheel=dt=>{const v=P.veh;if(!v||v.m.bike)return;if(wh.id===null)wh.a*=Math.exp(-dt*9);const k=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0);const show=wh.id!==null||!k?wh.a:-k*1.7;wh.s=(wh.s||0)+(show-(wh.s||0))*Math.min(1,dt*14);sv.style.transform=`rotate(${wh.s}rad)`;Wh.setAttribute('aria-valuenow',Math.round(wh.s/2.1*100));v.sw=-wh.s};
   let dr=null;$('c').addEventListener('pointerdown',e=>{dr=[e.clientX,e.clientY,e.pointerId]});addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr[2])return;orbit-=(e.clientX-dr[0])*.006;orbitP=clamp(orbitP+(e.clientY-dr[1])*.005,-.3,1);orbitT=1.6;dr[0]=e.clientX;dr[1]=e.clientY});for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(dr&&e.pointerId===dr[2])dr=null});
   addEventListener('keydown',e=>{if(!playing)return;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=1;const f={KeyE:()=>toggleRide(),KeyC:cy,KeyH:horn,KeyR:reset,KeyV:nxt,KeyG:()=>openGar(!garage),KeyM:()=>openMap($('map').hidden),Escape:()=>{openMap(false);if(garage)openGar(false)}}[e.code];if(f)f()});addEventListener('keyup',e=>{keys[e.code]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)store();if(au)document.hidden?au.c.suspend():au.c.resume()});document.addEventListener('contextmenu',e=>e.preventDefault());
-  G.read=()=>{const l=keys.KeyA||keys.ArrowLeft?1:0,r=keys.KeyD||keys.ArrowRight?1:0,u=keys.KeyW||keys.ArrowUp?1:0,d=keys.KeyS||keys.ArrowDown?1:0;const jx=Math.abs(jy.x)<.1?0:jy.x*Math.abs(jy.x)**.4;const wa=Math.abs(wh.a)<.04?0:wh.a/1.75;inp.steer=clamp(l-r-(document.body.classList.contains('car')?wa*Math.abs(wa)**.25:jx),-1,1);inp.thr=Math.max(u,hold.gas);inp.brk=Math.max(d,hold.brk);inp.hb=keys.Space||hold.hb?1:0;inp.mx=clamp(r-l+jy.x,-1,1);inp.my=clamp(u-d+jy.y,-1,1)}}
+  G.read=()=>{const l=keys.KeyA||keys.ArrowLeft?1:0,r=keys.KeyD||keys.ArrowRight?1:0,u=keys.KeyW||keys.ArrowUp?1:0,d=keys.KeyS||keys.ArrowDown?1:0;const jx=Math.abs(jy.x)<.1?0:jy.x*Math.abs(jy.x)**.4;const wa=Math.abs(wh.a)<.03?0:clamp(wh.a/1.25,-1,1);inp.steer=clamp(l-r-(document.body.classList.contains('car')?wa:jx),-1,1);inp.thr=Math.max(u,hold.gas);inp.brk=Math.max(d,hold.brk);inp.hb=keys.Space||hold.hb?1:0;inp.mx=clamp(r-l+jy.x,-1,1);inp.my=clamp(u-d+jy.y,-1,1)}}
 function setT(){setSky(save.ph,sc,ren,L);glow.material.uniforms.k.value=Math.min(1.25,.3+W.lit*.6);const q=lerp(.96,.55,sstep(.5,1,W.dark));flakes.material.uniforms.c.value.setRGB(q,q*1.02,q*1.05);spray.o.material.uniforms.c.value.setRGB(q*.95,q*.98,q)}
 
 /* ---------- loop ---------- */
