@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Barfili Raah</title>
-<meta name="claude:search" content="Barfili Raah is a 3D open world driving game in a snowy, lightly foggy mountain valley. The player walks, drives 22 cars and rides 10 motorbikes from invented companies, swaps them in a garage, runs timed delivery jobs and fast travels on a map. Physically based snow, asphalt, metal and paint. Hindi interface, touch and keyboard controls, morning, evening and night light. Also: winter driving game, snow bike game, open world car game.">
+<meta name="claude:search" content="Barfili Raah is a 3D open world driving game in a snowy, lightly foggy mountain valley. The player walks, drives 22 cars and rides 11 motorbikes from invented companies, swaps them in a garage, runs timed delivery jobs and fast travels on a map. Physically based snow, asphalt, metal and paint. Hindi interface, touch and keyboard controls, an automatic day and night cycle. Also: winter driving game, snow bike game, open world car game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Rajdhani:wght@600;700&display=swap">
 <style>
@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #ped #gas{height:96px;background:rgba(255,106,61,.85);color:#1c0d06}
 #ped #brk{height:96px}
 #ped button.on{filter:brightness(1.5)}
-#enter{left:18px;bottom:172px;padding:10px 16px;min-height:48px;background:var(--glass);max-width:48vw}
+#enter{left:18px;bottom:172px;padding:10px 16px;min-height:48px;background:#f4f8fc;color:#14222f;border-color:#fff;font-size:16px;max-width:48vw}
 @media(hover:hover) and (pointer:fine){#joy,#ped{display:none}#enter{max-width:none;left:50%;bottom:30px;transform:translateX(-50%)}}
 @media(min-width:760px){#job{top:66px}}
 @media(max-height:460px){#mini{width:96px;height:96px}#spd{right:120px;top:12px}#ped #gas,#ped #brk{height:76px}#ped button{height:50px}#joy{width:116px;height:116px}#enter{left:156px;bottom:30px;max-width:30vw}}
@@ -79,9 +79,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <body>
 <canvas id="c"></canvas><div id="vig"></div>
 <div id="hud" hidden>
- <div id="top"><button id="bG">Change Vehicle</button><button id="bN">Next</button><button id="bC">Camera</button><button id="bT">Evening</button><button id="bS">Sound On</button><button id="bR">Reset</button></div>
+ <div id="top"><button id="bG">Change Vehicle</button><button id="bN">Next</button><button id="bC">Camera</button><button id="bS">Sound On</button><button id="bR">Reset</button></div>
  <button id="mini" aria-label="Open map"><canvas id="mc" width="248" height="248"></canvas></button>
- <div id="spd"><b id="sv">0</b> km/h<span id="vn"></span></div>
+ <div id="spd"><b id="sv">0</b> km/h<span id="vn"></span><span id="clk"></span></div>
  <div id="job" hidden><span id="jn"></span><b id="jt"></b><span id="jd"></span><br><button id="jx">Quit Job</button></div>
  <div id="toast" role="status"></div>
  <div id="joy"><i></i></div>
@@ -95,7 +95,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="map" hidden><div id="mw"><canvas id="mb" width="800" height="800"></canvas></div><span>किसी जगह को दबाओ, सीधे वहाँ पहुँच जाओगे</span><button id="mx">Close</button></div>
 <div id="start">
  <h1>Barfili Raah</h1>
- <p>बर्फ़, हल्की धुंध और खुली वादी। 32 गाड़ियाँ और बाइक्स: जो पसंद आए, उसमें बैठो और निकल पड़ो।</p>
+ <p>बर्फ़, हल्की धुंध और खुली वादी। 33 गाड़ियाँ और बाइक्स: जो पसंद आए, उसमें बैठो और निकल पड़ो।</p>
  <div id="bar"><i></i></div>
  <button id="go" disabled>Loading…</button>
  <p id="keys">कीबोर्ड: WASD चलाना, Space हैंडब्रेक, E उतरना या बैठना, G गाड़ी चुनना, V अगली गाड़ी, C कैमरा, M नक्शा, H हॉर्न, R सीधा करना</p>

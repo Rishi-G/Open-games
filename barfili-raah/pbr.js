@@ -12,21 +12,34 @@ PBR.detail=(n,h,r,str)=>{const H=new Float32Array(n*n),d=new Uint8Array(n*n*4);f
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){const a=(H[y*n+(x+1)%n]-H[y*n+(x+n-1)%n])*str,b=(H[((y+1)%n)*n+x]-H[((y+n-1)%n)*n+x])*str,l=Math.hypot(a,b,1),k=(y*n+x)*4;d[k]=(-a/l*.5+.5)*255;d[k+1]=(-b/l*.5+.5)*255;d[k+2]=(1/l*.5+.5)*255;d[k+3]=clamp(r(x/n,y/n,H[y*n+x]),0,1)*255}
   const t=new THREE.DataTexture(d,n,n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t};
 // Projects a detail texture along the three axes. mask is GLSL that may read vColor.
-PBR.triplanar=(m,t,scale,str,mask='1.',local=false)=>{m.onBeforeCompile=s=>{s.uniforms.dT={value:t};
+PBR.triplanar=(m,t,scale,str,mask='1.',local=false)=>{m.onBeforeCompile=s=>{s.uniforms.sunD=W.sunD;s.uniforms.sunK=W.sunK;s.uniforms.dT={value:t};
   s.vertexShader='varying vec3 dP,dN;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n${local?'dP=position;dN=normal;':'dP=(modelMatrix*vec4(position,1.)).xyz;dN=mat3(modelMatrix)*normal;'}`);
   s.fragmentShader='varying vec3 dP,dN;uniform sampler2D dT;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-  {float dk=${mask};vec3 w=pow(abs(normalize(dN)),vec3(4.));w/=w.x+w.y+w.z;vec3 q=dP*${scale.toFixed(3)};vec4 a=texture2D(dT,q.zy),b=texture2D(dT,q.xz),c=texture2D(dT,q.xy);
+  {float dk=${mask};if(dk>.02){vec3 w=pow(abs(normalize(dN)),vec3(4.));w/=w.x+w.y+w.z;vec3 q=dP*${scale.toFixed(3)};vec4 a=texture2D(dT,q.zy),b=texture2D(dT,q.xz),c=texture2D(dT,q.xy);
   vec3 u=vec3(0.,a.y-.5,a.x-.5)*w.x+vec3(b.x-.5,0.,b.y-.5)*w.y+vec3(c.x-.5,c.y-.5,0.)*w.z;normal=normalize(normal+mat3(viewMatrix)*u*${(str*2).toFixed(3)}*dk);
-  roughnessFactor=clamp(roughnessFactor*mix(1.,mix(.55,1.25,a.a*w.x+b.a*w.y+c.a*w.z),dk),.04,1.);}`)};m.customProgramCacheKey=()=>'tri'+scale+str+mask+local;return m};
+  roughnessFactor=clamp(roughnessFactor*mix(1.,mix(.55,1.25,a.a*w.x+b.a*w.y+c.a*w.z),dk),.04,1.);}}`)};m.customProgramCacheKey=()=>'tri'+scale+str+mask+local;return m};
+// Winter road grime: salty grey film, heavy near the sills, broken up by noise. Shared by paint, trim and wheels.
+PBR.GRIME=`float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float grime(vec3 p){float n=n3(p*vec3(9.,5.,3.5))*.6+n3(p*vec3(31.,17.,13.))*.4;return clamp((1.-smoothstep(.08,.72,p.y+(n-.5)*.5))*(.2+n*.6),0.,.6);}`;
+PBR.local=s=>{s.vertexShader='varying vec3 dP,dN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ndP=position;dN=normal;');s.fragmentShader='varying vec3 dP,dN;\n'+PBR.GRIME+'\n'+s.fragmentShader};
 // Vehicle trim: the vertex colour decides whether a part is chrome, cast metal, rubber or plate.
-PBR.trim=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
-  {float l=dot(vColor.rgb,vec3(.3,.59,.11)),k=smoothstep(.07,.3,l)*(1.-smoothstep(.69,.73,l));metalnessFactor=k;roughnessFactor=mix(.68,.17,k);if(l>.71)roughnessFactor=.4;}`)};m.customProgramCacheKey=()=>'trim';return m};
-// Car paint: metallic flakes under a smooth clear coat.
-PBR.paint=m=>{m.onBeforeCompile=s=>{s.vertexShader='varying vec3 dP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ndP=position;');
-  s.fragmentShader='varying vec3 dP;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-  {vec3 c=floor(dP*420.);vec3 f=fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5)-.5;normal=normalize(normal+f*.22*clamp(1.-length(vViewPosition)/8.,0.,1.));}`)};m.customProgramCacheKey=()=>'paint';return m};
+PBR.trim=(m,wheel)=>{m.onBeforeCompile=s=>{s.uniforms.sunD=W.sunD;s.uniforms.sunK=W.sunK;PBR.local(s);s.fragmentShader=s.fragmentShader.replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+  {float l=dot(vColor.rgb,vec3(.3,.59,.11)),k=smoothstep(.07,.3,l)*(1.-smoothstep(.69,.73,l));metalnessFactor=k;roughnessFactor=mix(.62,.16,k);if(l>.71)roughnessFactor=.4;
+  ${wheel?`float an=atan(dP.y,dP.z),tr=(1.-smoothstep(.25,.6,abs(normalize(dN).x)))*(1.-k);float bl=smoothstep(.12,.2,abs(fract(an*9.55+abs(dP.x)*9.)-.5))*smoothstep(.004,.012,abs(abs(dP.x)-.045));diffuseColor.rgb*=mix(1.,.35+.75*bl,tr);
+  float g=n3(dP*14.)*mix(.18,.42,1.-k);`:`float g=grime(dP)*.55;`}
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.165,.16),g);metalnessFactor*=1.-g;roughnessFactor=mix(roughnessFactor,.9,g);}`)};m.customProgramCacheKey=()=>'trim'+!!wheel;return m};
+// Car paint: fine flakes under a slightly wavy clear coat, dirt film on top.
+PBR.paint=m=>{m.onBeforeCompile=s=>{s.uniforms.sunD=W.sunD;s.uniforms.sunK=W.sunK;PBR.local(s);s.fragmentShader=s.fragmentShader.replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+  float gr=grime(dP);diffuseColor.rgb*=mix(.5,1.,smoothstep(.12,.62,dP.y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.19,.18),gr);metalnessFactor*=1.-gr;roughnessFactor=mix(roughnessFactor,.88,gr);`)
+  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  {float nr=clamp(1.-length(vViewPosition)/9.,0.,1.);vec3 c=floor(dP*650.);vec3 f=fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5)-.5;normal=normalize(normal+f*.13*nr*(1.-gr));}`)
+  .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=1.-gr;')};m.customProgramCacheKey=()=>'paint';return m};
+// Lamps: moulded lens ribs and a hot centre instead of one flat glow.
+PBR.lens=(m,rib)=>{m.onBeforeCompile=s=>{s.uniforms.sunD=W.sunD;s.uniforms.sunK=W.sunK;PBR.local(s);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  {float a=abs(fract(dP.x*${rib}.)-.5)*2.,b=abs(fract(dP.y*${rib}.)-.5)*2.;totalEmissiveRadiance*=.35+.85*(1.-a*a)*(1.-b*b*.6);}`)};m.customProgramCacheKey=()=>'lens'+rib;return m};
 // Soft wind: trees bend from the trunk up, each with its own phase. W.gust and W.wt are shared uniforms.
-PBR.sway=m=>{m.onBeforeCompile=s=>{s.uniforms.wt=W.wt;s.uniforms.gust=W.gust;s.vertexShader='uniform float wt,gust;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+PBR.sway=m=>{m.onBeforeCompile=s=>{s.uniforms.sunD=W.sunD;s.uniforms.sunK=W.sunK;s.uniforms.wt=W.wt;s.uniforms.gust=W.gust;s.vertexShader='uniform float wt,gust;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
   #ifdef USE_INSTANCING
   {vec2 o=instanceMatrix[3].xz;float ph=o.x*.045+o.y*.03,h=position.y*.1,b=(gust*.34+.16*sin(wt*1.5+ph*4.)*(.35+gust)+.05*sin(wt*4.1+o.x+position.y*.8)*gust)*h*h;
   mat3 R=mat3(instanceMatrix);transformed+=transpose(R)*vec3(.92,0.,.4)*b/dot(R[0],R[0]);}
