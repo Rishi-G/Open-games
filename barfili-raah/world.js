@@ -206,7 +206,7 @@ const KEY=[
  {e:-.24,top:[.02,.04,.09],hor:[.1,.14,.21],sun:0x9fbdf0,si:0,hs:0x4b6595,hg:0x3a4560,hi:.62,ex:1.1,den:.0032,lit:1.5,env:.4,k:0,dk:1},
  {e:-.06,top:[.09,.12,.27],hor:[.42,.35,.47],sun:0xff7a48,si:0,hs:0x7584bb,hg:0x6d6884,hi:.8,ex:1,den:.0031,lit:1.4,env:.5,k:1.1,dk:.7},
  {e:.1,top:[.2,.28,.45],hor:[.6,.6,.69],sun:0xffa05e,si:2.2,hs:0xa3b3d2,hg:0xa3a7b8,hi:1.1,ex:.92,den:.003,lit:.95,env:.8,k:1.15,dk:.35},
- {e:.42,top:[.36,.52,.72],hor:[.77,.83,.89],sun:0xffe9cf,si:2.25,hs:0xb9d2f0,hg:0xc6cfda,hi:1.2,ex:.86,den:.0026,lit:.12,env:1,k:.4,dk:0}];
+ {e:.42,top:[.23,.46,.76],hor:[.76,.85,.94],sun:0xffe2b8,si:3.1,hs:0xb9d2f0,hg:0xc6cfda,hi:1.2,ex:.82,den:.0017,lit:.12,env:1,k:.4,dk:0}];
 function buildSky(sc){
   const m=W.sky=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new THREE.Color()},hor:{value:new THREE.Color()},night:{value:0},up:{value:1},moonD:{value:V3(0,1,0)},sunD:W.sunD,sunK:W.sunK},
     vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position.z=gl_Position.w*.99999;}',
@@ -215,7 +215,7 @@ function buildSky(sc){
     float h2(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
     float ridge(float a,float f,float s){float r=0.,w=.5;for(int i=0;i<5;i++){r+=w*abs(n1(a*f+s)*2.-1.);f*=2.1;w*=.5;}return 1.-r;}
     void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 hz=fogTint(hor,normalize(vec3(v.x,max(v.y,.02),v.z)));vec3 c=mix(hz,top,pow(smoothstep(0.,.75,y),.62));
-      vec2 q=v.xz/(y+.16);float cl=n2(q*1.1)*.55+n2(q*2.6+4.)*.28+n2(q*6.)*.17;c=mix(c,mix(hz,vec3(1.)*dot(hz,vec3(.36)),.35),smoothstep(.42,.75,cl)*smoothstep(.02,.25,y)*.65);
+      vec2 q=v.xz/(y+.16);float cl=n2(q*1.1)*.55+n2(q*2.6+4.)*.28+n2(q*6.)*.17;c=mix(c,mix(hz,vec3(1.)*dot(hz,vec3(.36)),.35),smoothstep(.55,.85,cl)*smoothstep(.02,.25,y)*.5);
       float s=max(dot(v,sunD),0.),mo=max(dot(v,moonD),0.);c+=(vec3(.42,.25,.11)*pow(s,24.)*(.4+sunK*.6)+vec3(.9,.7,.48)*smoothstep(.9988,.9995,s)*.8)*up;c+=(vec3(.1,.13,.2)*pow(mo,24.)+vec3(.75,.82,.95)*smoothstep(.9990,.9994,mo)*.85)*night;
       c+=night*step(.9975,h2(floor(v.xy/(abs(v.z)+.4)*170.)))*smoothstep(.15,.5,y)*.6;
       float a=atan(v.z,v.x)+3.15,wr=min(a,6.3-a);float r1=ridge(wr,2.3,3.)*.24-.035,r2=ridge(wr,4.1,19.)*.16-.045;
