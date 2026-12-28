@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Games</title>
+<meta name="description" content="Open world games that run in the browser. Play Barfili Raah: 24 cars and 11 bikes in a snowy valley.">
+<meta property="og:title" content="Open Games">
+<meta property="og:description" content="Open world games that run in the browser. Nothing to install.">
+<meta property="og:image" content="https://rishi-g.github.io/Open-games/media/barfili-raah.jpg">
+<meta name="theme-color" content="#101c28">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Rajdhani:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#101c28;--ink:#f4f8fc;--soft:#b9c8d6;--hot:#ff6a3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,system-ui,sans-serif}
+.hero{position:relative;min-height:88vh;min-height:88svh;display:flex;flex-direction:column;justify-content:space-between;padding:22px max(5vw,20px) 44px;background:linear-gradient(180deg,rgba(16,28,40,.55),rgba(16,28,40,0) 26%,rgba(16,28,40,.15) 45%,var(--bg) 98%),url(media/barfili-raah.jpg) 50% 40%/cover}
+header{font:700 26px/1 Rajdhani,Mukta,sans-serif}
+h1{font:700 clamp(52px,12vw,104px)/.92 Rajdhani,Mukta,sans-serif;margin:0 0 10px}
+.hero p{max-width:34em;margin:0 0 22px;font-size:18px}
+a{color:inherit}
+.play{display:inline-block;background:var(--hot);color:#1c0d06;font-weight:700;font-size:21px;text-decoration:none;padding:13px 40px;border-radius:6px}
+.code{margin-left:18px;display:inline-block;padding:13px 0}
+a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:34px clamp(28px,5vw,72px);padding:34px max(5vw,20px) 60px;max-width:1240px}
+h2{font:700 28px/1.1 Rajdhani,Mukta,sans-serif;margin:0 0 8px}
+main p{margin:0;color:var(--soft)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0}
+dt{font-weight:700}dd{margin:0;color:var(--soft)}
+@media(max-width:600px){.hero{background-image:linear-gradient(180deg,rgba(16,28,40,.5),rgba(16,28,40,0) 20%,rgba(16,28,40,.1) 38%,rgba(16,28,40,.86) 62%,var(--bg) 96%),url(media/barfili-raah.jpg);background-position:50% 0;background-size:auto 100%,auto 72%;background-repeat:no-repeat}.code{margin:4px 0 0;display:block}}
+</style>
+</head>
+<body>
+<section class="hero">
+ <header>Open Games</header>
+ <div>
+  <h1>Barfili Raah</h1>
+  <p>Drive, ride or walk through a sunny winter valley. 24 cars, 11 bikes, two towns and mountain roads, right in your browser.</p>
+  <a class="play" href="barfili-raah/">Play</a><a class="code" href="https://github.com/Rishi-G/Open-games">View the code on GitHub</a>
+ </div>
+</section>
+<main>
+ <section><h2>In the valley</h2><p>City streets with traffic, a second town on the highway, a pine village, a hill temple and a frozen lake. Get out anywhere, take any parked vehicle, or run four timed jobs.</p></section>
+ <section><h2>On a phone</h2><p>Turn the steering wheel or handlebar with your thumb and use the on-screen pedals. The game lowers its picture quality by itself if your phone is slow.</p></section>
+ <section><h2>On a keyboard</h2><dl><dt>W A S D</dt><dd>Drive and steer</dd><dt>Space</dt><dd>Handbrake</dd><dt>E</dt><dd>Get in or out</dd><dt>G, V</dt><dd>Choose vehicle, next vehicle</dd><dt>C, M</dt><dd>Camera, map</dd></dl></section>
+</main>
+</body>
+</html>
