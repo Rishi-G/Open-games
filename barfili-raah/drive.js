@@ -1,7 +1,7 @@
 // Vehicle dynamics: engine torque, gearbox, tyre grip by surface and weather, suspension, weight transfer, damage.
 const SURF=['Asphalt','Snow','Ice','Gravel','Mud'],G_STEER=[1,.74,.24,.76,.66],G_ROLL=[.012,.1,.018,.06,.17],G_BUMP=[.004,.02,.004,.034,.045];
 const GEARS=[.16,.28,.42,.58,.77,1.03];
-function specs(m){if(m.k)return m.k;const ev=!!m.ev,g=ev?[1.02]:GEARS,k={ev,g,mass:Math.round(m.bike?185+m.top*.16:m.L*m.W*m.H*118),red:m.bike?(m.type==='sport'?12500:7200):m.type==='super'?8800:ev?14000:m.type==='bus'||m.type==='pickup'?4600:6600};
+function specs(m){if(m.k)return m.k;const ev=!!m.ev,g=ev?[1.02]:GEARS,k={ev,g,mass:Math.round(m.bike?185+m.top*.16:m.tri?420:m.L*m.W*m.H*118),red:m.bike?(m.type==='sport'?12500:7200):m.type==='super'?8800:ev?14000:m.type==='bus'||m.type==='truck'||m.type==='pickup'?4600:6600};
   k.share=m.bike?.92:['suv','cuv','off','pickup'].includes(m.type)||ev?1:.76;k.force=(i,r)=>m.a*1.2*tq(r,ev)*(ev?1.15:Math.pow(.42/g[i],.62));const top=m.top/3.6;k.aero=Math.max(.0002,(k.force(g.length-1,1/g[g.length-1]*.98)-G_ROLL[0]*top-.3)/(top*top));return m.k=k}
 // torque against engine speed (0 idle .. 1 redline)
 const tq=(r,ev)=>ev?(r<.34?1:Math.max(.2,.34/r)):r>1.01?0:Math.max(.34,1-1.55*(r-.64)*(r-.64)-(r<.2?(.2-r)*1.4:0));
@@ -37,7 +37,7 @@ function drive(v,I,dt){const m=v.m,K=specs(m),S=save.set,s=Math.sin(v.yaw),c=Mat
   /* --- height, suspension, body motion --- */
   const g2=(ground(v.x+s*w2,v.z+c*w2)+ground(v.x-s*w2,v.z-c*w2))/2;v.vy-=19*dt;v.y+=v.vy*dt;if(v.y<=g2){if(v.vy<-5){thud(-v.vy*.6);v.hv=(v.hv||0)+v.vy*.05;if(v===P.veh){shake=Math.min(1,shake-v.vy*.05);if(v.vy<-11)hurt(v,0,1,-v.vy-6)}if(v.airT>.45&&v===P.veh)award('air',v.airT)}v.airT=0;v.y=lerp(v.y,g2,g2-v.y<.3?Math.min(1,dt*22):1);v.vy=clamp(slope*vl,-14,14)}
   if(on){const k=Math.min(1,dt*11);v.pitch+=(Math.atan(slope)-v.pitch)*k;v.roll+=((m.bike?0:Math.atan((hl-hh)/m.W))-v.roll)*k}
-  const bump=G_BUMP[su]*Math.min(1,av/14),lat=(v.yr||0)*vl,soft=['suv','off','pickup','van','bus','cuv','vint'].includes(m.type)?1.45:m.type==='super'?.6:1;
+  const bump=G_BUMP[su]*Math.min(1,av/14),lat=(v.yr||0)*vl,soft=['suv','off','pickup','van','bus','truck','auto','cuv','vint'].includes(m.type)?1.45:m.type==='super'?.6:1;
   // springs: pitch under power and brakes, roll in corners, heave over bumps
   const spr=(x,xv,tg,k,d)=>{const a=(tg-v[x])*k-(v[xv]||0)*d;v[xv]=(v[xv]||0)+a*dt;v[x]+=v[xv]*dt};v.bodyPitch=v.bodyPitch||0;v.heave=v.heave||0;v.jolt=(v.jolt||0)*Math.exp(-dt*9);
   if(m.bike)v.bodyRoll=-(v.ln||0);else{spr('bodyPitch','bpv',clamp(-(v.acc||0)*.0046*soft-v.jolt*.02,-.06,.075),95,11);spr('bodyRoll','brv',clamp(lat*.0068*soft,-.1,.1),85,10);v.hv=(v.hv||0)+((0-v.heave)*150-(v.hv||0)*13+noise(v.x*1.9,v.z*1.9)*bump*900)*dt;v.heave=clamp(v.heave+v.hv*dt,-.1,.1)}

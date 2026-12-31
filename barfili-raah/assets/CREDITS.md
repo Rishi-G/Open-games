@@ -10,6 +10,8 @@ Barfili Raah uses free 3D models, motion and photo textures by the people below.
 
 Changes made: cars mirrored to right-hand drive, parts regrouped for driving, colours made changeable, contact shading baked, lighter versions made for traffic, some models resized. Company and model names in the game are invented.
 
+The auto-rickshaw, goods truck and minibus were modelled for this game.
+
 ## People
 
 - Characters and motion: Microsoft Rocketbox avatar library (https://github.com/microsoft/Microsoft-Rocketbox), MIT licence. Characters were converted, their textures packed, and lighter versions made.

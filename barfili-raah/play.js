@@ -31,6 +31,7 @@ const mkCol=(c,r,h)=>{const g=new THREE.CylinderGeometry(r,r,h,40,1,true);g.tran
 function initJobs(){const li=f=>LOOP[Math.round(LOOP.length*f/12)%LOOP.length],pi=(Q,a,b,n)=>Array.from({length:n},(_,i)=>Q[Math.round((Q.length-1)*lerp(a,b,(i+1)/n))]),yaw=(Q,f,s=1)=>along(Q,clamp(Math.round((Q.length-1)*f),1,Q.length-2),0)[3]+(s<0?Math.PI:0),st=(Q,f,s=1)=>{const q=along(Q,clamp(Math.round((Q.length-1)*f),1,Q.length-2),2.7*s);return[q[0],q[1]]},M=TOWNS[1],m=(i,j)=>[M.x+i*M.step,M.z+j*M.step],HW=RD(R.high),CO=RD(R.country),FT=RD(R.trail),F2=RD(R.trail2),VI=RD(R.view);
   jobs=[
     {n:'Tea Delivery',ty:'deliver',at:[2.7,66],yaw:0,pts:[[0,120],[90,135],[180,45],[135,-90],[0,-135],[-90,-45],[-135,90]],d:'Seven stops around the snowy town before the tea goes cold.'},
+    {n:'Winter Fair Round',ty:'deliver',at:[90+2.7,-20],yaw:Math.PI,pts:[[90,-90],[0,-90],[-90,-90],[-135,0],[-90,90],[0,45],[45,0],[90,-45]],d:'Bring in the last goods for the fair: eight stalls are waiting around Snowy Town.'},
     {n:'Lake Run',ty:'time',at:st(RD(1),.62),yaw:yaw(RD(1),.62),pts:[li(.5),li(1),[LAKE.x+60,LAKE.z-40],[LAKE.x-60,LAKE.z+40],[LAKE.x+20,LAKE.z+70],li(1.4),li(2)],d:'Down to the frozen lake, across the ice and back to the ring road.'},
     {n:'Mountain Rally',ty:'mount',at:st(PASS,.02),yaw:yaw(PASS,.02),pts:pi(PASS,.04,.97,9),d:'The pass, end to end. Hairpins, drops and guard rails.'},
     {n:'Highway Storm',ty:'time',at:st(LOOP,.8),yaw:yaw(LOOP,.8),pts:[10.2,11,11.8,.6,1.4,2.2,3].map(li),d:'A long fast run on the ring highway, through traffic.'},
