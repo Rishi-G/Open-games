@@ -1,0 +1,37 @@
+// Coming off the bike: a hard crash hands the rider to a ragdoll (Verlet points and distance limits), then he gets up again.
+const FALL={P:['Pelvis','Neck','Head','L UpperArm','R UpperArm','L Forearm','R Forearm','L Hand','R Hand','L Thigh','R Thigh','L Calf','R Calf','L Foot','R Foot'],R:[.13,.12,.13,.1,.1,.06,.06,.05,.05,.11,.11,.07,.07,.06,.06],
+  // rigid torso, neck, limbs
+  S:[[0,1],[0,3],[0,4],[0,9],[0,10],[1,3],[1,4],[3,4],[9,10],[3,9],[4,10],[3,10],[4,9],[1,9],[1,10],[1,2],[2,3],[2,4],[3,5],[5,7],[4,6],[6,8],[9,11],[11,13],[10,12],[12,14]],
+  // closest approach of parts that must not fold through each other
+  M:[[3,7,.24],[4,8,.24],[9,13,.34],[10,14,.34],[11,12,.15],[13,14,.13],[11,1,.34],[12,1,.34],[7,0,.2],[8,0,.2],[5,9,.2],[6,10,.2],[7,8,.1]]};
+FALL.start=(v,nx,nz,sp)=>{const h=v.live;if(!h||P.seq||!playing||garage||save.set.falls===0)return;const B=PPL.B,p=[],q=[],vx=v.px??v.dx,vz=v.pz??v.dz,D=1/120,s=Math.sin(v.yaw),c=Math.cos(v.yaw),side=Math.random()<.5?-1:1,up=1.4+sp*.11;v.root.updateMatrixWorld(true);
+  FALL.P.forEach((n,i)=>{const o=boneP(h,B[n]??0,V3()).applyMatrix4(h.root.matrixWorld);if(i===2)o.y+=.08;p.push(o);const k=o.y-v.y-.8,w=.72+k*.34;// the upper body keeps going, so he pitches over the bars
+    q.push(V3(o.x-(vx*w+c*side*(.5+k))*D,o.y-(up+k*.6+rand(.5))*D,o.z-(vz*w-s*side*(.5+k))*D))});
+  const L=FALL.S.map(([a,b])=>p[a].distanceTo(p[b]));seatView(v,false);if(v.parts.rider)v.parts.rider.visible=false;if(v.parts.stand)v.parts.stand.visible=false;
+  sc.remove(v.root);v.meshes=null;v.moved=true;v.pv=[v.dx*.8,v.dz*.8,side*(1+sp*.12)];v.speed=0;v.steer=side*.35;parked.push(v);P.veh=null;P.mode='foot';exitReq=false;
+  Object.assign(man,{x:p[0].x,z:p[0].z,y:ground(p[0].x,p[0].z),yaw:v.yaw,sp:0,air:0,land:0,reach:0,tw:0});man.g.visible=true;if(!man.lid){man.lid=VM.lid(V3(),null,VM.HC[VM.hel().c],VM.hel().s);man.g.add(man.lid)}
+  P.seq={k:'fall',t:0,a:0,v,p,q,L,side,rest:0};shake=Math.min(1,shake+.5);camYaw=v.yaw;camBlend(.35);FALL.pose(P.seq);if(au)burst(.5,420,.6,.5,au.ab,'lowpass');ui()};
+const _f=[V3(),V3(),V3(),V3(),V3(),V3()],_fm=new THREE.Matrix4(),_fq=new THREE.Quaternion(),_fr=new THREE.Quaternion();
+FALL.sub=(S,D)=>{const{p,q,L}=S,n=p.length,G=9.81*D*D;for(let i=0;i<n;i++){const a=p[i],b=q[i],x=a.x,y=a.y,z=a.z;a.x+=(x-b.x)*.9995;a.y+=(y-b.y)*.9995-G;a.z+=(z-b.z)*.9995;b.set(x,y,z)}
+  for(let it=0;it<9;it++){for(let k=0;k<L.length;k++){const[a,b]=FALL.S[k],A=p[a],C=p[b],dx=C.x-A.x,dy=C.y-A.y,dz=C.z-A.z,d=Math.hypot(dx,dy,dz)||1e-5,e=(d-L[k])/d*.5;A.x+=dx*e;A.y+=dy*e;A.z+=dz*e;C.x-=dx*e;C.y-=dy*e;C.z-=dz*e}
+    for(const[a,b,m]of FALL.M){const A=p[a],C=p[b],dx=C.x-A.x,dy=C.y-A.y,dz=C.z-A.z,d=Math.hypot(dx,dy,dz)||1e-5;if(d<m){const e=(d-m)/d*.5;A.x+=dx*e;A.y+=dy*e;A.z+=dz*e;C.x-=dx*e;C.y-=dy*e;C.z-=dz*e}}
+    // knees bend forwards, elbows backwards
+    const f=_f[0].subVectors(p[9],p[10]).cross(_f[1].subVectors(p[1],p[0])).normalize();for(const[a,k,b,g]of[[9,11,13,1],[10,12,14,1],[3,5,7,-1],[4,6,8,-1]]){const d=_f[2].addVectors(p[a],p[b]).multiplyScalar(-.5).add(p[k]).dot(f)*g;if(d<.03){const e=(.03-d)*g*.5;p[k].addScaledVector(f,e);p[a].addScaledVector(f,-e*.5);p[b].addScaledVector(f,-e*.5)}}
+    for(let i=0;i<n;i++){const a=p[i],b=q[i],g=ground(a.x,a.z)+FALL.R[i],pen=g-a.y;if(pen>0){a.y=g;const mx=a.x-b.x,mz=a.z-b.z,m=Math.hypot(mx,mz),mu=S.mu,k=m>1e-7?Math.min(1,mu*(pen+G*.25)/m):0;a.x-=mx*k;a.z-=mz*k;if(it===8&&a.y-b.y<0)b.y=a.y+Math.max(0,b.y-a.y)*.18}
+      if(it===8)for(const o of S.near){const rx=a.x-o.x,rz=a.z-o.z,os=Math.sin(o.yaw),oc=Math.cos(o.yaw),lx=rx*oc-rz*os,lz=rx*os+rz*oc,hw=o.m.W/2+FALL.R[i],hl=o.m.L/2+FALL.R[i];if(Math.abs(lx)>hw||Math.abs(lz)>hl)continue;const top=o.y+(Math.abs(lz+.2)<hl*.5?o.m.H-.12:(o.m.nose||1))+FALL.R[i],py=top-a.y;if(py<=0)continue;const ex=hw-Math.abs(lx),ez=hl-Math.abs(lz);
+        if(py<Math.min(ex,ez)+.12){a.y+=py;b.y=a.y+Math.max(0,b.y-a.y+py)*.2;b.x+=(a.x-b.x)*.05;b.z+=(a.z-b.z)*.05}else{const u=ex<ez?Math.sign(lx)*ex:0,w=ex<ez?0:Math.sign(lz)*ez,X=u*oc+w*os,Z=-u*os+w*oc;a.x+=X;a.z+=Z;b.x=lerp(b.x,a.x,.6);b.z=lerp(b.z,a.z,.6)}}
+      if(it===8){const w=hit(a.x,a.z,FALL.R[i]);if(w&&a.y<ground(a.x,a.z)+3){a.x+=w[0]*w[2];a.z+=w[1]*w[2];const vn=(a.x-b.x)*w[0]+(a.z-b.z)*w[1];if(vn<0){b.x+=w[0]*vn*1.2;b.z+=w[1]*vn*1.2}}}}}};
+const _bas=(x,y,o)=>{const Y=_f[3].copy(y).normalize(),X=_f[4].copy(x).addScaledVector(Y,-x.dot(Y)).normalize(),Z=_f[5].crossVectors(X,Y);return o.setFromRotationMatrix(_fm.makeBasis(X,Y,Z))};
+// writes the points into the skeleton
+FALL.pose=S=>{const h=man.h,B=PPL.B,c=Math.cos(-man.yaw),s=Math.sin(-man.yaw),T=S.o||(S.o=S.p.map(()=>V3())),a=V3(),b=V3(),u=V3(),w=V3();man.x=S.p[0].x;man.z=S.p[0].z;man.y=ground(man.x,man.z);S.p.forEach((p,i)=>{const x=p.x-man.x,z=p.z-man.z;T[i].set(x*c+z*s,p.y-man.y,-x*s+z*c)});
+  man.g.position.set(man.x,man.y,man.z);man.g.rotation.y=man.yaw;clip(h,h.idle,0,1);const at=(n,o)=>boneP(h,B[n]??0,o);
+  _bas(at('L Thigh',a).sub(at('R Thigh',b)),at('Neck',u).sub(at('Pelvis',w)),_fq).invert();_bas(a.subVectors(T[9],T[10]),u.subVectors(T[1],T[0]),_fr);applyW(h,0,_fr.multiply(_fq).clone());h.B[0].position.copy(T[0]);
+  const aim=(bone,from,to,p0,p1,k=1)=>{at(from,a);at(to,b);b.sub(a).normalize();u.subVectors(T[p1],T[p0]).normalize();_r1.setFromUnitVectors(b,u);if(k<1)_r1.slerp(_fq.identity(),1-k);applyW(h,B[bone],_r1)};
+  aim('Spine1','R UpperArm','L UpperArm',4,3);aim('Neck','Neck','Head',1,2,.7);for(const[q,e,i]of[['L',0,3],['R',0,4]]){aim(q+' UpperArm',q+' UpperArm',q+' Forearm',i,i+2);aim(q+' Forearm',q+' Forearm',q+' Hand',i+2,i+4);aim(q+' Thigh',q+' Thigh',q+' Calf',i+6,i+8);aim(q+' Calf',q+' Calf',q+' Foot',i+8,i+10)}FALL.lid()};
+FALL.lid=()=>{const h=man.h,H=PPL.B.Head,l=man.lid;if(!l)return;if(!h.hq0){const t=h.B.map(b=>b.quaternion.clone());clip(h,h.idle,0,1);h.hq0=boneQ(h,H,new THREE.Quaternion()).invert();h.B.forEach((b,i)=>b.quaternion.copy(t[i]))}boneQ(h,H,l.quaternion).multiply(h.hq0);boneP(h,H,l.position).add(_v1.set(0,.09,.028).applyQuaternion(l.quaternion))};
+FALL.off=()=>{if(man.lid){man.g.remove(man.lid);man.lid=null}};
+FALL.step=dt=>{const S=P.seq,v=S.v;S.t+=dt;v.bodyRoll+=(S.side*1.2-v.bodyRoll)*Math.min(1,dt*6);v.y=ground(v.x,v.z);v.pitch*=Math.exp(-dt*5);v.roll*=Math.exp(-dt*5);poseVehicle(v);
+  if(v.pv&&Math.random()<dt*50){const k=surface(v.x,v.z);puff(v.x+rand(.4),v.y+.1,v.z+rand(.4),v.pv[0]*.4,1.2,v.pv[1]*.4,k===1||k===2?0:3)}
+  if(!S.up){S.mu=[.62,.3,.12,.55,.7][surface(S.p[0].x,S.p[0].z)]??.5;S.a=Math.min(.1,S.a+dt);S.near=[...parked,...traffic].filter(o=>o!==v&&!o.m.bike&&o.root.visible&&Math.hypot(o.x-S.p[0].x,o.z-S.p[0].z)<7);while(S.a>=1/120){FALL.sub(S,1/120);S.a-=1/120}FALL.pose(S);let m=0;S.p.forEach((p,i)=>m+=p.distanceTo(S.q[i])*120/15);S.sp=m;if(m>2&&surface(man.x,man.z)===1&&S.p[0].y<man.y+.4&&Math.random()<dt*60)puff(man.x+rand(.4),man.y+.1,man.z+rand(.4),rand(1),1.4,rand(1),0);
+    if(!S.hit&&S.p[0].y<man.y+.35){S.hit=1;thud(4)}S.rest=m<.45?S.rest+dt:0;if(S.rest>.7||S.t>6){S.up=1;S.u=0;S.from=man.h.B.map(b=>b.quaternion.clone());S.fp=man.h.B[0].position.clone()}}
+  else{S.u+=dt;const w=sstep(0,.95,S.u);man.land=.62*(1-sstep(.55,1.5,S.u));poseMan();man.h.B.forEach((b,i)=>b.quaternion.slerp(S.from[i],1-w));man.h.B[0].position.lerp(S.fp,1-w);FALL.lid();if(S.u>1.55){man.land=0;P.seq=null;ui();if(job){const c=Math.cos(man.yaw),s=Math.sin(man.yaw);Object.assign(v,{x:man.x-c*1.3,z:man.z+s*1.3,yaw:man.yaw,pv:null,bodyRoll:-.13});v.y=ground(v.x,v.z);poseVehicle(v);toggleRide()}else toast('Walk to the bike and press Enter to get back on',3)}}};

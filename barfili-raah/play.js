@@ -67,7 +67,7 @@ function finish(ok){const J=job,j=J.j;let md=0,line='';const t=+J.el.toFixed(1);
   const key=j.n,old=save.best[key],val=j.ty==='drift'?Math.round(J.score):t,rec=ok&&(old===undefined||(j.ty==='drift'?val>old:val<old));if(rec)save.best[key]=val;const first=ok&&!save.done[key],gain=ok?Math.round((first?260:90)+md*(first?110:45)):25;if(ok)save.done[key]=Math.max(save.done[key]||0,md||.5);if(ok)save.st.jobs++;if(ok&&j.ty==='race'&&J.rank===1&&save.st.crash===J.crash)save.st.clean=1;endJob();xp(gain,j.n);ping(ok?990:330);store();
   showResult(j,ok,md,ok?line:j.ty==='drift'?'':'Time ran out',rec,gain,old)}
 const clock=s=>s>=60?Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0'):s.toFixed(1)+' s';
-function jobTick(dt,x,z){arm-=dt;if(!job)return;const j=job.j,v=P.veh;if(P.mode!=='car')return endJob('Event ended');
+function jobTick(dt,x,z){arm-=dt;if(!job)return;const j=job.j,v=P.veh;if(P.mode!=='car')return P.seq&&P.seq.k!=='out'?0:endJob('Event ended');
   if(job.cd>0){const a=Math.ceil(job.cd);job.cd-=dt;const b=Math.ceil(job.cd);if(a!==b){if(b>0){big(String(b));tone(520,.16,'sine',.22)}else{big('GO');tone(1040,.42,'sine',.26)}}return}
   job.el+=dt;if(j.t)job.t-=dt;const p=job.cur;$('jt').textContent=j.ty==='race'?['1st','2nd','3rd','4th'][job.rank-1]:j.t?Math.max(0,job.t).toFixed(1):clock(job.el);
   if(j.ty==='drift'){const s=job.score+drift.pts*drift.mul,o=Math.hypot(x-j.zone[0],z-j.zone[1])>j.zone[2];$('jd').textContent=Math.round(s).toLocaleString('en-US')+' pts. '+(s<j.goal[0]?'Bronze '+j.goal[0]:s<j.goal[1]?'Silver '+j.goal[1]:s<j.goal[2]?'Gold '+j.goal[2]:'Gold secured');if(o&&!job.out)toast('Back to the drift zone');job.out=o;if(job.t<=0){job.score=s;drift.pts=0;finish(job.score>=j.goal[0])}return}
@@ -93,7 +93,7 @@ function award(k,v){if(k==='air'){save.st.jump=Math.max(save.st.jump,v);if(v>.7)
 /* ---------- places to use ---------- */
 let act=null,actT=0,zone='',zoneT=0,svc=null;
 const LOOKS=()=>PLAYERS.length;
-function outfit(i){save.fit=((i%LOOKS())+LOOKS())%LOOKS();const g=man.g,vis=g.visible;sc.remove(g);man.h=human(PLAYERS[save.fit]);man.g=man.h.root;man.g.visible=vis;sc.add(man.g);poseMan()}
+function outfit(i){save.fit=((i%LOOKS())+LOOKS())%LOOKS();FALL.off();const g=man.g,vis=g.visible;sc.remove(g);man.h=human(PLAYERS[save.fit]);man.g=man.h.root;man.g.visible=vis;man.h.act=save.pose||null;sc.add(man.g);poseMan()}
 function findAct(me){if(job||P.seq)return null;const car=P.mode==='car',sp=car?Math.abs(me.speed):0;for(const j of jobs)if(Math.hypot(j.at[0]-me.x,j.at[1]-me.z)<6&&car&&arm<0&&sp<14)return{n:'Start '+j.n,s:JT[j.ty]+(j.lv&&level()<j.lv?', level '+j.lv:save.done[j.n]?', best '+(j.ty==='drift'?save.best[j.n]:clock(save.best[j.n])):''),f:()=>startJob(j)};
   if(sp>3)return null;for(const p of W.poi){if(Math.hypot(p.x-me.x,p.z-me.z)>p.r)continue;const v=P.veh;
     if(p.k==='gas'){if(car&&!v.m.ev&&v.fuel<.97)return{n:'Fill the tank',s:p.n,f:()=>svc={k:'fuel',v}};if(car&&v.m.ev&&v.fuel<.97)return{n:'Charge the battery',s:p.n,f:()=>svc={k:'fuel',v}}}

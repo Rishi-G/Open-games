@@ -18,7 +18,7 @@ STREAM.trees=(ci,cj)=>{const{S}=STREAM,r=localRnd(ci*97+cj*1009+3),L=[[],[],[],[
   for(let i=0,n=0;i<want*5&&n<want;i++){const x=x0+r()*S,z=z0+r()*S,d=sample(DG,x,z),k=r(),k2=r(),k3=r();if(d<(kindAt(x,z)===2?7:12)||townAt(x,z,45))continue;const l=LAKES.some(L2=>Math.hypot(x-L2.x,z-L2.z)<L2.r+9);if(l||W.noTree.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]))continue;
     const gr=green(x,z),f=noise(x/130+2,z/130)+.32+fz*.75-(d>330?.6:0)+(d<60?.12:0)-gr*.42;if(k>f*1.5)continue;const h=sample(HG,x,z);if(Math.abs(sample(HG,x+4,z)-h)+Math.abs(sample(HG,x,z+4)-h)>4.6||hit(x,z,2.6))continue;
     const rk=k2<.06,s=rk?.5+k3*1.4:.75+k3*.75*(1+fz*.35);L[rk?2:gr>.45?(k2<.62?3:4):k2<.55?1:0].push([x,z,rk?s:s*(gr>.45?.9:1)]);n++}
-  const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),U=V3(0,1,0),out=[];L.forEach((a,k)=>{if(!a.length)return;const im=new THREE.InstancedMesh(W.treeG[k],k===2?W.stone:W.treeMat,a.length);a.forEach(([x,z,s],i)=>im.setMatrixAt(i,M.compose(V3(x,ground(x,z)-.15,z),Q.setFromAxisAngle(U,r()*6.3),V3(s,s*(.88+r()*.34),s))));im.castShadow=k!==2;im.receiveShadow=true;im.computeBoundingSphere();out.push(im)});
+  const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),U=V3(0,1,0),out=[];L.forEach((a,k)=>{if(!a.length)return;const im=new THREE.InstancedMesh(k===2&&W.rocks?W.rocks[a.length%W.rocks.length]:W.treeG[k],k===2?W.stone:W.treeMat,a.length);a.forEach(([x,z,s],i)=>im.setMatrixAt(i,M.compose(V3(x,ground(x,z)-.15,z),Q.setFromAxisAngle(U,r()*6.3),V3(s,s*(.88+r()*.34),s))));im.castShadow=k!==2;im.receiveShadow=true;im.computeBoundingSphere();out.push(im)});
   const key=ci*64+cj;if(!STREAM.done)STREAM.done=new Set();if(!STREAM.done.has(key)){STREAM.done.add(key);L.forEach((a,k)=>k!==4&&a.forEach(([x,z,s])=>addCirc(x,z,k===2?s*.9:.35)))}return out};
 // Builds at most `budget` missing tiles per call, nearest first, and drops the ones left behind.
 STREAM.update=(sc,x,z,budget)=>{const{C,S,t}=STREAM,R=STREAM.R,todo=[];for(let j=0;j<C;j++)for(let i=0;i<C;i++){const d=Math.hypot((i+.5)*S-HALF-x,(j+.5)*S-HALF-z),k=i*64+j,e=t.get(k);
@@ -67,7 +67,7 @@ function buildMetro(sc){const T=TOWNS[1],b=new Builder(),r=localRnd(77),rr=(a,c)
       if(fl>t1+2){const w2=w*rr(.55,.8),d2=d*rr(.55,.8),h2=h0+fl*3.2;W.wall(kind,x,z,w2,d2,h1,h2,c,12,12.8);b.box('g',0x8a929a,x,h2+.25,z,w2+.4,.9,d2+.4);top=h2}
       if(kind===4)for(const s of[1,-1]){b.box('g',0x4d565e,x+s*w*.5,(h0+h1)/2,z+d*.5,.5,h1-h0,.5);b.box('g',0x4d565e,x+s*w*.5,(h0+h1)/2,z-d*.5,.5,h1-h0,.5)}
       b.box('g',0x6f787f,x+rr(-4,4),top+1.6,z+rr(-4,4),5,2.6,4);if(top>Y+70){b.tube('g',0x9aa1a6,[x,top,z],[x,top+15,z],.35,.08);b.ball('win',0xffffff,x,top+15,z,.4,.4,.4)}
-      addBox(x,z,w/2,d/2);const s=r()*8|0;W.sign(x,Y+5.5,z+q*(d/2+.3),q>0?0:Math.PI,s,12,1.5);if(r()<.35)W.neonV.push([x+p*(w/2+.25),h0+rr(5,14),z,p>0?Math.PI/2:-Math.PI/2])}}
+      addBox(x,z,w/2,d/2);const s=W.shop(r()*8|0);W.sign(x,Y+5.5,z+q*(d/2+.3),q>0?0:Math.PI,s,12,1.5);if(r()<.35)W.neonV.push([x+p*(w/2+.25),h0+rr(5,14),z,p>0?Math.PI/2:-Math.PI/2])}}
   W.flush(1500);for(let i=-n;i<=n;i++)for(let s=-T.half+22;s<=T.half-22;s+=36.6){const u=((s%T.step)+T.step)%T.step;if(u<10||u>T.step-10)continue;const sd=(Math.round((s+T.half)/36.6)%2)*2-1;W.lamps.push([T.x+i*T.step+sd*7.6,T.z+s,sd>0?Math.PI:0],[T.x+s,T.z+i*T.step+sd*7.6,sd>0?Math.PI/2:-Math.PI/2])}
   return b}
 

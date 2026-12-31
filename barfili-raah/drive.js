@@ -45,10 +45,12 @@ function drive(v,I,dt){const m=v.m,K=specs(m),S=save.set,s=Math.sin(v.yaw),c=Mat
   v.speed=vl;v.spin+=vl/m.r*dt+(spin+(I.thr&&su?I.thr*.15:0))*dt*32;if(lock)v.spin-=vl/m.r*dt;v.on=on;v.wspin=spin;v.lock=lock;poseVehicle(v);
   const sl=Math.abs(v.slip||0);v.skid=on?clamp(Math.max(sl/5-.35,spin*.9,lock*.8,I.hb&&av>4?.6:0),0,1)*(su===0?1:.4):0;
   if(on&&av>3){const wetS=su===0?W.wet.value*sstep(.3,1,W.wet.value):0,pr=su?clamp(av/16+sl/6,0,1):Math.max(wetS*clamp(av/18,0,1),v.skid*.8);if(pr>.05&&Math.random()<pr*dt*70){const o=m.bike?0:(Math.random()<.5?1:-1)*m.W*.42;puff(v.x+s*m.zr+c*o,v.y+.15,v.z+c*m.zr-s*o,v.dx*.35+rand(1),1+Math.random()*(su===4?2.6:1.5),v.dz*.35+rand(1),su===1||su===2?0:su===0?(v.skid>.3&&wetS<.4?3:1):2)}}
+  // clouds from sliding or spinning tyres: rubber smoke on dry road, plumes of powder on snow
+  if(on&&(av>3||spin>.4)&&(su?su!==4&&su!==3&&sl>2.2:v.skid>.22&&W.wet.value<.5))for(const e of m.bike?[0]:[1,-1])if(Math.random()<Math.min(1.2,su?sl*.14:v.skid*1.15)*dt*(TOUCH?34:64)){const o=e*(m.W/2-.18);puff(v.x+s*m.zr+c*o+rand(.12),v.y+.18,v.z+c*m.zr-s*o+rand(.12),v.dx*.32+rand(.7),.35+Math.random()*(su?1.3:.6),v.dz*.32+rand(.7),su?0:3)}
   if(v===P.veh){marks(v,on&&(su===1||su===3||su===4)?1:on&&v.skid>.25?2:0);const d=av*dt;if(!m.k.ev||1)v.fuel=Math.max(0,(v.fuel??1)-d/52000*(1+I.thr*1.4));v.wear=Math.min(1,(v.wear||0)+(v.skid*dt*.004+d/900000));W.dirt.value=clamp(W.dirt.value+(su===4||su===3?d*.0005:su===1?d*.00016:d*.00002)-W.rain.value*dt*.006,.12,1);save.st.dist+=d;save.st.top=Math.max(save.st.top,av*3.6)}}
 
 /* ---------- collisions ---------- */
-function collide(v){const m=v.m,n=m.bike?1:Math.max(2,Math.round(m.L/m.W)),R=m.bike?.45:m.W/2,s=Math.sin(v.yaw),c=Math.cos(v.yaw),K=specs(m);
+function collide(v){v.px=v.dx;v.pz=v.dz;const m=v.m,n=m.bike?1:Math.max(2,Math.round(m.L/m.W)),R=m.bike?.45:m.W/2,s=Math.sin(v.yaw),c=Math.cos(v.yaw),K=specs(m);
   for(let i=0;i<n;i++){const o=n>1?lerp(-m.L/2+R,m.L/2-R,i/(n-1)):0,q=hit(v.x+s*o,v.z+c*o,R);if(!q)continue;v.x+=q[0]*q[2];v.z+=q[1]*q[2];const vn=v.dx*q[0]+v.dz*q[1];if(vn<0){const tx=-q[1],tz=q[0],vt=v.dx*tx+v.dz*tz,bounce=-vn*.22;v.dx=tx*vt*.93+q[0]*bounce;v.dz=tz*vt*.93+q[1]*bounce;v.vx=v.dx;v.vz=v.dz;v.yaw+=clamp((o>0?1:-1)*(q[0]*c-q[1]*s)*-vn*.012,-.09,.09);if(vn<-2.5)impact(v,-q[0],-q[1],-vn)}}
   for(const list of[traffic,parked])for(const o of list){if(o===v)continue;const d=Math.hypot(o.x-v.x,o.z-v.z);if(d>8.5||!o.root.visible)continue;const RR=m.bike?.55:m.W*.52,RO=o.m.bike?.5:o.m.W*.52;for(let i=0;i<n;i++)for(let e=-1;e<=1;e++){const a=n>1?lerp(-m.L/2+R,m.L/2-R,i/(n-1)):0,b=e*(o.m.L/2-RO),X=o.x+Math.sin(o.yaw)*b-(v.x+s*a),Z=o.z+Math.cos(o.yaw)*b-(v.z+c*a),D=Math.hypot(X,Z)||1,pen=RR+RO-D;if(pen<=0)continue;
     const nx=X/D,nz=Z/D,m1=K.mass,m2=specs(o.m).mass,k1=m2/(m1+m2),ov=o.pv||(o.pv=[0,0,0]),ox=ov[0]+(o.path?Math.sin(o.yaw)*o.cur:0),oz=ov[1]+(o.path?Math.cos(o.yaw)*o.cur:0);v.x-=nx*pen*k1;v.z-=nz*pen*k1;shove(o,nx*pen*(1-k1),nz*pen*(1-k1));const vn=(v.dx-ox)*nx+(v.dz-oz)*nz;
@@ -57,7 +59,7 @@ const shove=(o,x,z)=>{if(o.path){o.kx+=x;o.kz+=z}else{o.x+=x;o.z+=z;o.y=ground(o
 // knocked vehicles slide to rest
 function slideOthers(dt){for(const list of[traffic,parked])for(const o of list){const p=o.pv;if(!p)continue;const sp=Math.hypot(p[0],p[1]);if(sp<.05){o.pv=null;continue}shove(o,p[0]*dt,p[1]*dt);if(!o.path){o.yaw+=p[2]*dt;const q=hit(o.x,o.z,o.m.bike?.4:o.m.W*.5);if(q){o.x+=q[0]*q[2];o.z+=q[1]*q[2];p[0]*=-.2;p[1]*=-.2}}const f=Math.max(0,1-dt*7/sp);p[0]*=f;p[1]*=f;p[2]*=Math.exp(-dt*3)}}
 let shake=0;
-function impact(v,nx,nz,sp){thud(sp);if(v!==P.veh)return;shake=Math.min(1,shake+sp*.05);save.st.crash++;hurt(v,nx,nz,sp);dent(v,nx,nz,sp);if(drift.pts>0)drift.pts=drift.t=0}
+function impact(v,nx,nz,sp){thud(sp);if(v!==P.veh)return;shake=Math.min(1,shake+sp*.05);save.st.crash++;hurt(v,nx,nz,sp);dent(v,nx,nz,sp);if(drift.pts>0)drift.pts=drift.t=0;if(v.m.bike&&sp>7.5&&v.live)FALL.start(v,nx,nz,sp)}
 function hurt(v,nx,nz,sp){if(save.set.damage===0)return;v.dmg=Math.min(1,(v.dmg||0)+Math.max(0,sp-3)*.011);const s=Math.sin(v.yaw),c=Math.cos(v.yaw),f=nx*s+nz*c;v.zone=v.zone||[0,0];if(f>.4)v.zone[0]+=sp*.03;if(f<-.4)v.zone[1]+=sp*.03;
   if(v.zone[0]>.7&&v.parts.head&&!v.dead){v.dead=1;v.parts.head.material=v.M.dead;if(v.parts.f_head)v.parts.f_head.material=v.M.dead;if(v===P.veh)toast('Headlights broken. Visit a service centre',3)}}
 // Pushes body panels in around the point of impact. The first dent gives this car its own copy of the mesh.

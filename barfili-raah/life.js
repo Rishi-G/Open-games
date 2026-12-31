@@ -17,11 +17,11 @@ function buildSignals(){const pb=new Builder();pb.tube('i',0x2c343b,[0,0,0],[0,4
   const D=new THREE.Object3D(),inst=(g,mt,L)=>{const im=new THREE.InstancedMesh(g,mt,L.length);L.forEach((q,i)=>{D.position.set(q[0],q[1],q[2]);D.rotation.set(0,q[3],0);D.scale.set(-1,1,1);D.updateMatrix();im.setMatrixAt(i,D.matrix)});im.frustumCulled=false;sc.add(im);return im};
   const pm=PBR.trim(new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide}));inst(pb.geo('i'),pm,[...P2[0],...P2[1]]).castShadow=true;for(const a of[...P2[0],...P2[1]])addCirc(a[0],a[2],.12);W.copies+=P2[0].length+P2[1].length;
   const COL=[[.2,3.2,1.1],[3.6,1.9,.2],[3.8,.22,.12]];W.sig=[0,1].map(ax=>[0,1,2].map(k=>{const b=new Builder();for(const[x,y]of[[-4.5,4.6],[0,3.3]])b.add('i',new THREE.CylinderGeometry(.105,.105,.03,14),0xffffff,x,y-.32+k*.32,.15,Math.PI/2);const m=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});inst(b.geo('i'),m,P2[ax]);return{m,on:new THREE.Color(...COL[k]),off:new THREE.Color(...COL[k]).multiplyScalar(.025)}}))}
-function signalLights(){for(const ax of[0,1]){const s=sig(ax);W.sig[ax].forEach((q,k)=>q.m.color.copy(k===s?q.on:q.off));W.gsig[ax].color.copy(W.sig[ax][s].on)}}
+function signalLights(){const d=.4+.6*Math.min(1,W.dark*1.4+W.fogK*.3);for(const ax of[0,1]){const s=sig(ax);W.sig[ax].forEach((q,k)=>{q.m.color.copy(k===s?q.on:q.off);if(k===s)q.m.color.multiplyScalar(d)});W.gsig[ax].color.copy(W.sig[ax][s].on).multiplyScalar(d)}}
 
 /* ---------- pedestrians ---------- */
 // people on the pavement, and the ones the player can be
-const CROWD=[1,8,2,7,10,9,4,6,5,11,3],PLAYERS=[0,3,11,1,6,2];
+const CROWD=[1,8,2,7,10,9,4,6,5,11,3],PLAYERS=[0,3,11,1,6,2,7,8,9,4,5,10];
 const peds=[];
 function initPeds(){const n=TOUCH?14:34;for(let i=0;i<n;i++){const h=human(CROWD[i%(TOUCH?7:CROWD.length)],{lod:TOUCH});h.root.traverse(o=>{if(o.isMesh)o.castShadow=!TOUCH});sc.add(h.root);const sz=.94+(i*37%10)*.012;h.root.scale.setScalar(sz);h.root.visible=false;peds.push({h,sz,root:h.root,m:{L:1},x:9999,z:9999,y:0,yaw:0,ph:i,sp:0,seed:i*1.7,parts:{},T:null})}}
 const cornerXZ=(T,q)=>[T.x+q[0]*T.step+q[1]*8.45,T.z+q[2]*T.step+q[3]*8.45];

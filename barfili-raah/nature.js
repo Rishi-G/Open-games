@@ -4,17 +4,7 @@ W.wet={value:.3};W.fk={value:0};W.cover={value:0};W.rain={value:0};W.cloud={valu
 W.dirt={value:.35};W.dirtN={value:.5};W.frost={value:0};W.shopK={value:.8};W.gSun={value:new THREE.Color()};W.gAmb={value:new THREE.Color()};W.gGnd={value:new THREE.Color()};
 
 // Atlas: left half a fir branch carrying snow, right half a spray of leaves; one corner is solid white for bark.
-function foliageAtlas(){const w=512,h=256;const c=cv(w,h,c=>{c.clearRect(0,0,w,h);const r=localRnd(41),R1=(a,b)=>a+(b-a)*r();c.lineCap='round';
-    // fir branch: stem runs up the middle, twigs angle outwards, needles on both sides
-    c.strokeStyle='#3b2c1f';c.lineWidth=5;c.beginPath();c.moveTo(128,254);c.lineTo(128,18);c.stroke();
-    const twig=(x,y,a,l)=>{const n=Math.round(l/2.1);for(let i=0;i<n;i++){const t=i/n,px=x+Math.cos(a)*l*t,py=y+Math.sin(a)*l*t+t*t*7;for(const s of[1,-1]){const b=a+s*R1(.55,.95),q=R1(9,15)*(1-t*.35),v=R1(.7,1.25);c.strokeStyle=`rgb(${34*v|0},${66*v|0},${46*v|0})`;c.lineWidth=R1(1.6,2.6);c.beginPath();c.moveTo(px,py);c.lineTo(px+Math.cos(b)*q,py+Math.sin(b)*q);c.stroke()}}};
-    for(let i=0;i<17;i++){const y=246-i*13.6,l=lerp(104,20,Math.pow(i/17,1.1));for(const s of[1,-1])twig(128,y,s>0?-.42:Math.PI+.42,l*R1(.86,1.08))}twig(128,34,-Math.PI/2,28);
-    for(let i=0;i<150;i++){const t=r(),y=246-t*220,l=lerp(96,16,t)*R1(.1,.95)*(r()<.5?1:-1),x=128+l,yy=y-Math.abs(l)*.38+R1(-4,4),q=R1(4,12)*(1-t*.35);const g=c.createRadialGradient(x,yy,0,x,yy,q);g.addColorStop(0,'rgba(243,248,255,.98)');g.addColorStop(.7,'rgba(232,240,250,.85)');g.addColorStop(1,'rgba(232,240,250,0)');c.globalCompositeOperation='source-atop';c.fillStyle=g;c.fillRect(x-q,yy-q,2*q,2*q)}c.globalCompositeOperation='source-over';
-    // leaves
-    for(let i=0;i<330;i++){const a=r()*6.3,d=Math.sqrt(r())*106,x=384+Math.cos(a)*d,y=128+Math.sin(a)*d*.95,v=R1(.62,1.3),q=R1(6,12);c.save();c.translate(x,y);c.rotate(r()*6.3);c.fillStyle=`rgb(${74*v|0},${106*v|0},${38*v|0})`;c.beginPath();c.ellipse(0,0,q,q*.52,0,0,7);c.fill();c.fillStyle='rgba(255,255,200,.13)';c.fillRect(-q,-.6,2*q,1.2);c.restore()}
-    c.fillStyle='#fff';c.fillRect(256,0,18,18)});
-  // bleed colour into transparent texels so mipmaps have no dark halo
-  const x=c.getContext('2d'),d=x.getImageData(0,0,w,h),D=d.data;for(let i=0;i<w*h;i++)if(D[i*4+3]<8){const L=i%w<256;D[i*4]=L?120:74;D[i*4+1]=L?138:106;D[i*4+2]=L?140:38;D[i*4+3]=0}x.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.premultiplyAlpha=false;return t}
+function foliageAtlas(){return AS.image('fol.webp',{keep:1024,clamp:1})}
 class Cards{constructor(){this.p=[];this.n=[];this.u=[];this.c=[];this.i=[]}
   quad(P,uv,nr,cl){const k=this.p.length/3;P.forEach((v,i)=>{this.p.push(...v);const q=typeof nr==='function'?nr(v):nr;this.n.push(...q);this.u.push(...uv[i]);const g=cl[i];this.c.push(g[0],g[1],g[2])});this.i.push(k,k+1,k+2,k,k+2,k+3)}
   trunk(h,r0,r1,bend=0){const N=7,W0=[.505,.985];for(let i=0;i<N;i++){const a=i/N*6.2832,b=(i+1)/N*6.2832,f=(q,r,y)=>[Math.cos(q)*r+(y>0?bend:0),y,Math.sin(q)*r];this.quad([f(a,r0,-.4),f(b,r0,-.4),f(b,r1,h),f(a,r1,h)].reverse(),[W0,W0,W0,W0],v=>[Math.cos((a+b)/2),0,Math.sin((a+b)/2)],[[.16,.12,.09],[.16,.12,.09],[.1,.075,.055],[.1,.075,.055]])}}
@@ -31,18 +21,18 @@ function leafCards(big){const b=new Cards(),r=localRnd(big?77:88),R1=(a,c)=>a+(c
 // Tufts sit on a grid fixed to the world; the vertex shader reads the ground height, so only the visible patch exists.
 function buildGrass(sc){const d=new Float32Array((N+1)*(N+1)*2);for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const k=gi(i,j),x=i*CELL-HALF,z=j*CELL-HALF;d[k*2]=HG[k];const gr=green(x,z);let m=0;if(DG[k]>10.5&&DG[k]<9000){if(gr>.4){const f=fieldCol(x,z);m=f[0]>.27&&DG[k]>13?2.9:.35+.6*sstep(.4,.8,gr)*(f[0]>f[1]?.35:1)}else if(DG[k]<26)m=-.12}d[k*2+1]=m}
   const T=new THREE.DataTexture(d,N+1,N+1,THREE.RGFormat,THREE.FloatType);T.needsUpdate=true;
-  const mk=(st,Rr,wide)=>{const p=[],h=[],ix=[];for(let b=0;b<3;b++){const a=b*2.1+.3,ca=Math.cos(a),sa=Math.sin(a),k=p.length/3;[[0,.03],[.4,.024],[.75,.013],[1,0]].forEach(([y,w],i)=>{const o=.03+.2*y*y;if(i<3){p.push(ca*o-sa*w*wide,y,sa*o+ca*w*wide,ca*o+sa*w*wide,y,sa*o-ca*w*wide);h.push(y,y)}else{p.push(ca*o,y,sa*o);h.push(1)}});ix.push(k,k+1,k+2,k+1,k+3,k+2,k+2,k+3,k+4,k+3,k+5,k+4,k+4,k+5,k+6)}
-    const g=new THREE.InstancedBufferGeometry(),K=Math.floor(Rr/st),o=[];for(let z=-K;z<=K;z++)for(let x=-K;x<=K;x++)if(x*x+z*z<=K*K)o.push(x,z);g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('bh',new THREE.Float32BufferAttribute(h,1));g.setIndex(ix);g.setAttribute('o',new THREE.InstancedBufferAttribute(new Float32Array(o),2));g.instanceCount=o.length/2;
+  const mk=(st,Rr,wide)=>{const p=[],h=[],ix=[],sd=[],nb=TOUCH?3:5;for(let b=0;b<nb;b++){const a=b*2.4+.3,ca=Math.cos(a),sa=Math.sin(a),k=p.length/3,L=.17+.09*(b%3),tl=1-.16*(b%3),r0=.02+.016*b;[[0,.026],[.45,.021],[1,0]].forEach(([y,w],i)=>{const o=r0+L*y*y;for(const e of i<2?[1,-1]:[0]){p.push(ca*o,y*tl,sa*o);sd.push(-sa*w*wide*e,ca*w*wide*e);h.push(y)}});ix.push(k,k+1,k+2,k+1,k+3,k+2,k+2,k+3,k+4)}
+    const g=new THREE.InstancedBufferGeometry(),K=Math.floor(Rr/st),o=[];for(let z=-K;z<=K;z++)for(let x=-K;x<=K;x++)if(x*x+z*z<=K*K)o.push(x,z);g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('bh',new THREE.Float32BufferAttribute(h,1));g.setAttribute('sd',new THREE.Float32BufferAttribute(sd,2));g.setIndex(ix);g.setAttribute('o',new THREE.InstancedBufferAttribute(new Float32Array(o),2));g.instanceCount=o.length/2;
     const m=new THREE.ShaderMaterial({side:THREE.DoubleSide,fog:true,uniforms:{...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),T:{value:T},cc:{value:new THREE.Vector2()},wt:W.wt,gust:W.gust,gSun:W.gSun,gAmb:W.gAmb,gGnd:W.gGnd,cover:W.cover},vertexShader:`
       #include <fog_pars_vertex>
-      attribute vec2 o;attribute float bh;uniform sampler2D T;uniform vec2 cc;uniform float wt,gust;varying float vH;varying vec3 vC;
+      attribute vec2 o,sd;attribute float bh;uniform sampler2D T;uniform vec2 cc;uniform float wt,gust;varying float vH;varying vec3 vC;
       float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
       vec2 G(vec2 w){vec2 f=clamp((w+${HALF.toFixed(1)})/${CELL.toFixed(1)},0.,${(N-.01).toFixed(2)});ivec2 i=ivec2(f);vec2 t=f-vec2(i);vec2 a=texelFetch(T,i,0).rg,b=texelFetch(T,i+ivec2(1,0),0).rg,c=texelFetch(T,i+ivec2(0,1),0).rg,d=texelFetch(T,i+ivec2(1,1),0).rg;float y=t.x+t.y<1.?a.x+(b.x-a.x)*t.x+(c.x-a.x)*t.y:d.x+(c.x-d.x)*(1.-t.x)+(b.x-d.x)*(1.-t.y);return vec2(y,mix(mix(a.y,b.y,t.x),mix(c.y,d.y,t.x),t.y));}
       void main(){vec2 cell=floor(cc/${st.toFixed(3)})+o;float a=h1(cell),b=h1(cell+17.),c=h1(cell-9.);vec2 w=(cell+vec2(a,b))*${st.toFixed(3)};vec2 g=G(w);float dn=abs(g.y),wheat=step(1.6,g.y),dry=step(g.y,-.01);if(wheat>.5)dn=1.;
         float ds=length(w-cc),f=1.-smoothstep(${(Rr*.6).toFixed(1)},${Rr.toFixed(1)},ds);if(dn<.05||step(c,dn)*f<.02){gl_Position=vec4(0.,0.,2.,1.);return;}
-        float H=mix(mix(.2+.32*b*b,.34+.3*b,dry),.72+.25*b,wheat)*f,an=a*6.283;vec3 p=position;p.xz*=(.7+.6*c)*clamp(H*2.1,.45,1.25);p.xz=mat2(cos(an),sin(an),-sin(an),cos(an))*p.xz;p.y*=H;
+        float H=mix(mix(.2+.32*b*b,.2+.34*b*b,dry),.72+.25*b,wheat)*f,an=a*6.283;vec3 p=position;p.xz*=1.+dry*.7;p.xz+=sd*(1.-.62*dry);p.xz*=(.7+.6*c)*clamp(H*2.1,.45,1.25);p.xz=mat2(cos(an),sin(an),-sin(an),cos(an))*p.xz;p.y*=H;
         float gs=sin(dot(w,vec2(.19,.12))-wt*2.1)*.5+.5;p.xz+=vec2(.85,.4)*(.12+.55*gs*gust+.05*sin(wt*3.+a*20.))*bh*bh*H;
-        vH=bh;vec3 gr=mix(vec3(.10,.19,.045),vec3(.24,.33,.09),b);vC=mix(mix(gr,vec3(.42,.34,.19),dry),mix(vec3(.55,.4,.13),vec3(.68,.52,.2),b),wheat)*(.8+.35*gs);
+        vH=bh;vec3 gr=mix(vec3(.10,.19,.045),vec3(.24,.33,.09),b);vC=mix(mix(gr,mix(vec3(.34,.25,.12),vec3(.5,.41,.24),b),dry),mix(vec3(.55,.4,.13),vec3(.68,.52,.2),b),wheat)*(.8+.35*gs);
         vec4 mvPosition=viewMatrix*vec4(w.x+p.x,g.x+p.y-.02,w.y+p.z,1.);gl_Position=projectionMatrix*mvPosition;
         #include <fog_vertex>
       }`,fragmentShader:`

@@ -26,6 +26,8 @@ Changes made: cars mirrored to right-hand drive, parts regrouped for driving, co
 
 - Poly Haven (https://polyhaven.com), CC0
 - ambientCG (https://ambientcg.com), CC0
+- Fir and leaf photographs: ez-tree by Daniel Greenheck (https://github.com/dgreenheck/ez-tree), MIT License, Copyright (c) 2024 Daniel Greenheck. The licence text above applies to it as well.
+- Shop interiors were rendered for this game in Blender from Poly Haven models.
 
 ## Code
 
