@@ -46,6 +46,7 @@ const SHAPE={
  cuv:{L:3.99,W:1.79,H:1.67,wb:2.5,r:.365,g:.21,belt:1.05,nose:.97,deck:1.07,fb:1.02,fr:.4,rr:-1.52,rb:-1.89,clad:1,rails:1,flare:.025},
  off:{L:4.3,W:1.9,H:1.94,wb:2.62,r:.44,g:.32,belt:1.22,nose:1.16,deck:1.22,fb:.72,fr:.5,rr:-1.98,rb:-2.08,clad:1,box:1,flare:.07,spare:1},
  pickup:{L:5.6,W:2.02,H:1.9,wb:3.55,r:.45,g:.33,belt:1.2,nose:1.14,deck:1.2,fb:1.25,fr:.7,rr:-.55,rb:-.72,clad:1,box:1,flare:.05,bed:1},
+ vint:{L:4.3,W:1.72,H:1.5,wb:2.6,r:.34,g:.2,belt:.98,nose:.9,deck:.93,fb:.72,fr:.22,rr:-.95,rb:-1.55,flare:.07},
  van:{L:5,W:1.95,H:2.05,wb:3.05,r:.36,g:.2,belt:1.16,nose:.98,deck:1.16,fb:1.95,fr:1.15,rr:-2.32,rb:-2.44},
  bus:{L:7.2,W:2.2,H:2.8,wb:4.2,r:.45,g:.3,belt:1.4,nose:1.3,deck:1.4,fb:3.42,fr:3.12,rr:-3.42,rb:-3.54,box:1}
 };
@@ -78,16 +79,18 @@ const CARS=[
 ];
 const BIKES=[
  ['Garudon','Astra','sport',{a:12.5,top:290,gr:1.02}],['Garudon','Dhruv','adv',{a:8,top:190,gr:1.15}],
- ['Vajrino','Classic 350','classic',{a:6,top:130,gr:.95}],['Vajrino','Samrat','cruiser',{a:7,top:170,gr:.95}],
+ ['Vajrino','Dhamak 350','classic',{a:6,top:130,gr:.95}],['Vajrino','Samrat','cruiser',{a:7,top:170,gr:.95}],
  ['Stryden','RX-9','sport',{a:13.5,top:305,gr:1.04}],['Stryden','Nomad','adv',{a:8.5,top:200,gr:1.18}],
  ['Moppi','Chic','scooter',{a:4.5,top:95,gr:.92}],['Moppi','Zip EV','scooter',{a:5.5,top:105,gr:.95,ev:1}],
  ['Ironveda','Meghnad','cruiser',{a:8,top:185,gr:.95}],['Ironveda','Cafe 500','classic',{a:7.5,top:165,gr:1}],['Vajrino','Shikari 350','roadster',{a:7,top:140,gr:1.02}]
 ];
-const TYPE={micro:'Small car',hatch:'Hatchback',sedan:'Sedan',wagon:'Wagon',coupe:'Sports car',super:'Supercar',suv:'SUV',cuv:'Compact SUV',off:'4x4',pickup:'Pickup',van:'Van',bus:'Minibus',sport:'Sport bike',adv:'Adventure bike',classic:'Classic bike',cruiser:'Cruiser',roadster:'Roadster bike',scooter:'Scooter'};
-const BD={sport:{wb:1.42,r:.31},adv:{wb:1.55,r:.34},classic:{wb:1.4,r:.32},cruiser:{wb:1.68,r:.33},scooter:{wb:1.28,r:.24},roadster:{wb:1.36,r:.305}};
+const TYPE={micro:'Small car',hatch:'Hatchback',sedan:'Sedan',wagon:'Wagon',coupe:'Sports car',super:'Supercar',suv:'SUV',cuv:'Compact SUV',off:'4x4',pickup:'Pickup',van:'Van',vint:'Classic car',bus:'Minibus',sport:'Sport bike',adv:'Adventure bike',classic:'Classic bike',cruiser:'Cruiser',roadster:'Roadster bike',scooter:'Scooter',tourer:'Touring bike',moped:'Moped'};
+const BD={sport:{wb:1.42,r:.31},adv:{wb:1.55,r:.34},classic:{wb:1.4,r:.32},cruiser:{wb:1.68,r:.33},scooter:{wb:1.28,r:.24},tourer:{wb:1.53,r:.31},moped:{wb:1.13,r:.285},roadster:{wb:1.36,r:.305}};
 const MODELS=[...CARS.map(c=>({brand:c[0],name:c[1],type:c[2],...SHAPE[c[2]],...c[3]})),...BIKES.map(c=>({brand:c[0],name:c[1],type:c[2],bike:1,L:2.1,W:.75,...BD[c[2]],...c[3]}))];
-MODELS.forEach((m,i)=>m.id=i);
-const PAINT=[0xb3141c,0xf2f4f6,0x14171b,0x1c4f9c,0xe07b12,0x8c969e,0x155c43,0xe3b81c,0x5a1f3d,0x5fa9c9];
+for(const c of[['Vayuga','Rani 64','vint',{a:5.6,top:155,gr:.95,lamp:'round',gril:'posts',sp:12,lv:3}],['Kestrion','Veloce 61','vint',{a:8.5,top:225,gr:1.02,lamp:'round',gril:'mouth',sp:12,lv:6,L:4.35,W:1.7,H:1.26,g:.14,belt:.86,nose:.72,deck:.88,fb:.45,fr:-.12,rr:-.75,rb:-1.8}],['Rudhira','Vajra R1','super',{a:15,top:365,gr:1.26,lamp:'blade',gril:'none',sp:7,wing:2,lv:10,nose:.52,H:1.1}]])MODELS.push({brand:c[0],name:c[1],type:c[2],...SHAPE[c[2]],...c[3]});
+for(const c of[['Calder','Brute V8','coupe',{a:10.8,top:265,gr:1.03,lamp:'round',gril:'mouth',sp:5}],['Garudon','Voyager GT','tourer',{a:8.5,top:210,gr:1}],['Ironveda','Rakshak','cruiser',{a:8.5,top:195,gr:1.02}],['Moppi','Chutki 50','moped',{a:2.6,top:55,gr:.9}],['Vayuga','City Cab','hatch',{a:6,top:150,gr:.94,cab:1,lamp:'slim',gril:'smile',sp:5}]])MODELS.push({brand:c[0],name:c[1],type:c[2],...(SHAPE[c[2]]||{bike:1,L:2.1,W:.75,...BD[c[2]]}),...c[3]});
+MODELS.forEach((m,i)=>m.id=i);const INDIAN={Vayuga:1,Dharav:1,Rudhira:1,Garudon:1,Vajrino:1,Ironveda:1};
+const PAINT=[0xb3141c,0xf2f4f6,0x14171b,0x1c4f9c,0xe07b12,0x8c969e,0x155c43,0xe3b81c,0x5a1f3d,0x5fa9c9,0xb9aa8c,0x8fd3bf,0x0d5560,0x6b1a22],FLAT={1:1,7:1,10:1,11:1};
 
 function wheelGeo(r,w,sp,bike){
   const b=new Builder(),ti=bike?r*.76:r*.66,pf=[[ti,-w*.42],[r*.9,-w*.5],[r*.985,-w*.4],[r,-w*.2],[r,w*.2],[r*.985,w*.4],[r*.9,w*.5],[ti,w*.42],[ti*.96,w*.3],[ti*.96,-w*.3],[ti,-w*.42]].map(p=>new THREE.Vector2(p[0],p[1]));
@@ -115,8 +118,8 @@ function carGeo(m){
   const bot=z=>{let y=g+.07*Math.max(clamp((z-h+.35)/.35,0,1),clamp((-z-h+.35)/.35,0,1));for(const w of[zf,zr]){const d=Math.abs(z-w);if(d<R)y=Math.max(y,r+Math.sqrt(R*R-d*d))}return y};
   const st=new Set();for(let i=0;i<=40;i++)st.add(+(h-i*L/40).toFixed(3));
   for(const w of[zf,zr])for(const k of[-1,-.999,-.96,-.86,-.7,-.45,-.2,0,.2,.45,.7,.86,.96,.999,1])st.add(+(w+k*R).toFixed(3));
-  const two=!['coupe','super','off'].includes(m.type),doors=[fb-.12,two?(fb+rr)/2-.1:rr+.2,...(two&&m.type!=='pickup'?[Math.max(zr+R+.05,rr-.05)]:[])].filter(z=>Math.abs(z-zf)>R+.02&&Math.abs(z-zr)>R+.02);
-  doors.push(fb+.02);const gaps=[];doors.forEach(d=>{st.add(d);st.add(+(d-.014).toFixed(3));gaps.push(d)});
+  const two=!['coupe','super','off'].includes(m.type),doors=[Math.min(fb-.12,zf-R-.04),two?(fb+rr)/2-.1:rr+.2,...(two&&m.type!=='pickup'?[Math.max(zr+R+.05,rr-.05)]:[])].filter(z=>Math.abs(z-zf)>R+.02&&Math.abs(z-zr)>R+.02);
+  const DR=doors.length>1?[doors[0],doors[1]]:null;m.door=null;doors.push(fb+.02);const gaps=[];doors.forEach(d=>{st.add(d);st.add(+(d-.014).toFixed(3));gaps.push(d)});
   [h-.14,h-.07,h-.03,-h+.12,-h+.05,fb,rb].forEach(z=>st.add(z));
   const zs=[...st].filter(z=>z<=h&&z>=-h).sort((a,c)=>c-a);
   const rings=zs.map(z=>{const w=wid(z),yt=topY(z),yb=bot(z),hu=Math.max(0,r+R+.075-yt)*sstep(0,.7,win(z,1.75)),ys0=yt-(yt-g)*.2+hu;
@@ -125,7 +128,8 @@ function carGeo(m){
     return fine([...l.map(p=>[p[0],p[1],z]),[0,yt+.03,z],...l.reverse().map(p=>[-p[0],p[1],z])])});
   const nj=rings[0].length-1;
   loft(b,rings,(i,j)=>{const k=Math.min(j,nj-1-j)/3|0,z=zs[i];if(k>=1&&k<=4&&gaps.some(d=>Math.abs(d-z)<.002)&&(z!==fb+.02||k>2))return['trim',0x08090a];
-    if(m.clad&&k<=0)return['trim',DK];return['paint']},['paint'],['paint']);
+    if(m.clad&&k<=0)return['trim',DK];if(DR&&j>=nj/2&&k>=1&&k<=4&&z<=DR[0]-.013&&zs[i+1]>=DR[1]-.001){const f=p=>[p[0]+.07,p[1],p[2]];b.quad('d_trim',f(rings[i][j+1]),f(rings[i+1][j+1]),f(rings[i+1][j]),f(rings[i][j]),0x2a2623);return['d_paint']}return['paint']},['paint'],['paint']);
+  if(DR)m.door=[-wid(DR[0]),DR[0]];
   // underbody and arch filler
   {const ub=Math.min(.78,nose-.1);b.box('trim',0x0b0d0f,0,(g+ub)/2,0,W*.62,ub-g,L*.93)};
   if(m.clad)for(const s of[1,-1])b.box('trim',DK,s*(hw+.01),g+.02,(zf+zr)/2,.1,.07,wb-2*R);
@@ -139,7 +143,7 @@ function carGeo(m){
     const l=[[w,y0],[lerp(w,wt,.88),lerp(y0,y-.015,.86)],[wt,lerp(y0,y,.96)],[wt*.9,y-.002],[wt*.45,y+.02*q]];return[...l.map(p=>[p[0],p[1],z]),[0,y+.028*q,z],...l.reverse().map(p=>[-p[0],p[1],z])]});
   const cn=cr[0].length-1;
   loft(b,cr,(i,j)=>{const k=Math.min(j,cn-1-j),z=cz[i],isP=pil.some(p=>Math.abs(p-z)<.001);
-    if(k===0){if(z<=rr+.001&&(m.type!=='hatch'))return[m.type==='super'||m.type==='coupe'?'glass':'paint'];if(m.type==='van'&&z<-.88)return['paint'];return isP?['trim',DK]:['glass']}
+    if(k===0){if(z<=rr+.001&&(m.type!=='hatch'))return[m.type==='super'||m.type==='coupe'?'glass':'paint'];if(m.type==='van'&&z<-.88)return['paint'];if(DR&&!isP&&j>=cn/2&&z<=DR[0]+.02&&cz[i+1]>=DR[1]-.05)return['d_glass'];return isP?['trim',DK]:['glass']}
     if(k<=2)return['paint'];const back=z<rr+.001;if(z>fr+.001)return['glass'];if(back)return z<lerp(rr,rb,.9)?['paint']:['glass'];
     return m.ev||m.type==='super'?['glass']:['paint']});
   // cabin seen through the glass
@@ -180,12 +184,14 @@ function carGeo(m){
   // tail
   const ty=topY(-h+.12)-.18,wr=wid(-h),Z=-h-.012;
   for(const s of[1,-1]){const tall=['suv','cuv','off','pickup','van','bus','micro','hatch'].includes(m.type)&&!m.ev;b.box('tail',0xffffff,s*wr*(tall?.84:.7),ty-(tall?.06:0),Z,tall?.13:.42,tall?.3:.085,.05);b.box('trim',DK,s*wr*(tall?.84:.7),ty-(tall?.06:0),Z+.02,tall?.17:.46,tall?.34:.12,.05)}
+  for(const s of[1,-1]){const k=s>0?'iL':'iR',tl=['suv','cuv','off','pickup','van','bus','micro','hatch'].includes(m.type)&&!m.ev;b.box(k,0xffffff,s*wid(h)*.76,g+.24,F-.035,.1,.045,.06);b.box(k,0xffffff,s*(wr-(tl?.1:.13)),ty-(tl?.25:.075),Z,tl?.12:.15,.055,.05);b.box('rev',0xffffff,s*wr*.42,ty-(tl?.2:.075),Z,.13,.05,.045)}
+  if(m.type==='vint'){b.box('trim',CR,0,g+.16,h+.05,W*.84,.1,.07);b.box('trim',CR,0,g+.16,-h-.05,W*.84,.1,.07);for(const s of[1,-1])b.box('trim',CR,s*(wid(0)+.004),lerp(g,belt,.62),(zf+zr)/2,.012,.022,wb*.9)}
   if(m.ev||m.type==='super')b.box('tail',0xffffff,0,ty,Z,wr*1.3,.025,.05);
   b.box('trim',DK,0,g+.16,Z+.01,wr*1.6,.18,.05);b.box('trim',0xe8e4d0,0,ty-.17,Z,.46,.11,.02);
   if(!m.ev)for(const s of m.type==='super'||m.type==='coupe'?[-.55,.55,-.4,.4]:[.6])b.add('trim',new THREE.CylinderGeometry(.045,.045,.16,14),CR,s*wr,g+.1,Z+.02,Math.PI/2);
   // details
-  for(const s of[1,-1]){const x=wid(fb-.25)*.97,y=belt+.09;b.ball('paint',0xffffff,s*(x+.1),y,fb-.28,.11,.075,.06);b.box('trim',DK,s*(x-.01),y-.05,fb-.27,.12,.03,.05);
-    if(m.type!=='bus')for(const d of doors.slice(1,-1))b.box('trim',m.ev?DK:CR,s*(wid(d+.16)+.002),lerp(g,belt,.76),d+.18,.022,.026,.17);
+  m.mx=wid(fb-.25)*.97+.1;for(const s of[1,-1]){const x=wid(fb-.25)*.97,y=belt+.09;const dm=DR&&s<0?'d_':'';b.ball(dm+'paint',0xffffff,s*(x+.1),y,fb-.28,.11,.075,.06);b.box(dm+'trim',0xb9c4cc,s*(x+.1),y,fb-.335,.17,.1,.01);b.box(dm+'trim',DK,s*(x-.01),y-.05,fb-.27,.12,.03,.05);
+    if(m.type!=='bus')for(const d of doors.slice(1,-1))b.box(DR&&s<0&&d===DR[1]?'d_trim':'trim',m.ev?DK:CR,s*(wid(d+.16)+.002),lerp(g,belt,.76),d+.18,.022,.026,.17);
     b.box('trim',CR,s*wid(0)*.925,belt-.012,(fb+rr)/2,.02,.016,(fb-rr)*.95);
     if(m.rails)b.tube('trim',CR,[s*wid(0)*nar*.86,H+.05,fr-.15],[s*wid(0)*nar*.86,H+.05,rr+.1],.02)}
   if(m.rack){b.box('trim',DK,0,H+.09,(fr+rr)/2,W*.7,.04,(fr-rr)*.8);for(let i=-2;i<=2;i++)b.box('trim',DK,0,H+.13,(fr+rr)/2+i*.42,W*.72,.03,.04);b.box('head',0xffffff,0,H+.12,fr-.02,W*.5,.07,.05)}
@@ -257,37 +263,43 @@ function bikeGeo(m){
   }
   return b}
 
+const LAMP={head:1,tail:1,iL:1,iR:1,rev:1},paintOf=(m,ci)=>m.ms?VM.paint(paintKey(m),ci):MAT.paint[ci];
 let PAINTC=[];const GEO={},MAT={};
-function initMats(){const S=o=>new THREE.MeshStandardMaterial(o);
+function initMats(){
+  { // what turning spokes look like through an open shutter: soft rings between hub and rim
+    const S=128,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),d=x.createImageData(S,S);for(let j=0;j<S;j++)for(let i=0;i<S;i++){const r=Math.hypot(i-S/2+.5,j-S/2+.5)/(S/2),k=(j*S+i)*4,a=Math.atan2(j-S/2,i-S/2),l=(r<.2?150:r>.9?168:96+26*Math.sin(r*31)+14*Math.sin(r*73))*(.88+.12*Math.cos(a*2+.8));d.data[k]=l;d.data[k+1]=l*1.02;d.data[k+2]=l*1.05;d.data[k+3]=r>1?0:r<.2?120:r>.9?130:205}x.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;MAT.wblur=new THREE.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,roughness:.42,metalness:.55})}const S=o=>new THREE.MeshStandardMaterial(o);
   MAT.trim=PBR.trim(S({vertexColors:true,envMapIntensity:1.25}));MAT.glass=S({color:0x0c1518,roughness:.03,metalness:.7,envMapIntensity:2,transparent:true,opacity:.6,depthWrite:false});
   MAT.head=PBR.lens(S({color:0xb9c4cc,emissive:0xfff1d8,emissiveIntensity:1.5,roughness:.08,metalness:.5}),24);MAT.tail=PBR.lens(S({color:0x7a0a0a,emissive:0xff1a10,emissiveIntensity:.8,roughness:.12}),38);MAT.brake=PBR.lens(S({color:0x7a0a0a,emissive:0xff0d06,emissiveIntensity:2.3,roughness:.12}),38);
   MAT.rider=PBR.triplanar(S({vertexColors:true,roughness:.8}),PBR.cloth,5,.5,'1.',true);MAT.snow=PBR.triplanar(S({color:0xf4f8ff,roughness:.9}),PBR.rock,.9,.5,'1.',true);MAT.wheel=PBR.trim(S({vertexColors:true,envMapIntensity:1.25}),1);
-  MAT.paint=PAINT.map((c,i)=>PBR.paint(new THREE.MeshPhysicalMaterial({color:c,roughness:.36,metalness:i===1||i===7?.12:.55,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.5})));
-  MAT.ipaint=[.55,.12].map(me=>PBR.paint(new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.36,metalness:me,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.5})));PAINTC=PAINT.map(c=>new THREE.Color(c));
+  MAT.paint=PAINT.map((c,i)=>PBR.paint(new THREE.MeshPhysicalMaterial({color:c,roughness:.36,metalness:i===1||i===7?.12:.55,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.5}),1));MAT.ind=S({color:0x7a4312,roughness:.2});MAT.indOn=S({color:0xff9a30,emissive:0xff7a10,emissiveIntensity:2.6});MAT.rev=S({color:0x9aa4aa,roughness:.15,metalness:.3});MAT.revOn=S({color:0xffffff,emissive:0xf4f8ff,emissiveIntensity:2});MAT.dead=S({color:0x23272a,roughness:.5,metalness:.4});
+  MAT.ipaint=[.55,.12].map(me=>PBR.paint(new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.36,metalness:me,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.5})));MAT.paint.forEach((m,i)=>m.userData.ci=i);PAINTC=PAINT.map(c=>new THREE.Color(c));
   const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,6,32,32,32);g.addColorStop(0,'rgba(2,4,8,.85)');g.addColorStop(.6,'rgba(2,4,8,.5)');g.addColorStop(1,'rgba(2,4,8,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
   MAT.blob=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6})}
 
 function makeVehicle(id,ci,opt={}){
   const m=MODELS[id];let G=GEO[id];
-  if(!G){const b=m.bike?bikeGeo(m):carGeo(m);G=GEO[id]={arm:b.arm};for(const k in b.m)G[k]=b.geo(k);G.wheel=m.bike?wheelGeo(m.r,m.type==='cruiser'?.16:.13,m.type==='classic'||m.type==='cruiser'?18:m.type==='adv'?14:m.type==='roadster'?7:6,true):wheelGeo(m.r,m.r*.68,m.sp)}
+  if(!G&&m.ms)G=GEO[id]=m.vin?VM.near(m):VM.car(m);if(!G){const b=m.bike?bikeGeo(m):carGeo(m);G=GEO[id]={arm:b.arm};for(const k in b.m)G[k]=b.geo(k);G.wheel=m.bike?wheelGeo(m.r,m.type==='cruiser'?.16:.13,m.type==='classic'||m.type==='cruiser'?18:m.type==='adv'?14:m.type==='roadster'?7:6,true):wheelGeo(m.r,m.r*.68,m.sp)}
   const root=new THREE.Group(),lean=new THREE.Group(),body=new THREE.Group();root.add(lean);lean.add(body);
-  const v={id,m,ci,root,lean,body,wheels:[],x:0,y:0,z:0,yaw:0,vx:0,vz:0,vy:0,steer:0,pitch:0,roll:0,spin:0,bodyRoll:0,bodyPitch:0,speed:0,parts:{}};
-  for(const k of['paint','trim','glass','head','tail','snow','rider','sw'])if(G[k]){const me=new THREE.Mesh(G[k],k==='paint'?MAT.paint[ci]:MAT[k==='sw'?'trim':k]);me.castShadow=k!=='head'&&k!=='tail'&&k!=='sw';if(k==='sw')me.position.set(...m.sw);me.receiveShadow=k==='paint'||k==='trim';if(k==='glass'){me.castShadow=false;me.renderOrder=6}v.parts[k]=me;body.add(me)}
+  const v={id,m,ci,root,lean,body,wheels:[],x:0,y:0,z:0,yaw:0,vx:0,vz:0,vy:0,steer:0,pitch:0,roll:0,spin:0,bodyRoll:0,bodyPitch:0,speed:0,parts:{},M:m.vin?MAT.N:m.ms?MAT.T:MAT};
+  if(m.vin)VM.assemble(v,G);else{
+  for(const k of['paint','trim','glass','head','tail','snow','rider','sw','iL','iR','rev'])if(G[k]){const me=new THREE.Mesh(G[k],k==='paint'?paintOf(m,ci):(k in LAMP?v.M:MAT)[k==='sw'?'trim':k==='iL'||k==='iR'?'ind':k]);me.castShadow=!['head','tail','sw','iL','iR','rev'].includes(k);if(k==='sw')me.position.set(...m.sw);me.receiveShadow=k==='paint'||k==='trim';if(k==='glass'){me.castShadow=false;me.renderOrder=6}v.parts[k]=me;body.add(me)}
+  if(m.door){v.door=new THREE.Group();v.door.position.set(m.door[0],0,m.door[1]);for(const k of['d_paint','d_trim','d_glass'])if(G[k]){const me=new THREE.Mesh(G[k],k==='d_paint'?paintOf(m,ci):MAT[k.slice(2)]);me.position.set(-m.door[0],0,-m.door[1]);me.castShadow=k!=='d_glass';if(k==='d_glass')me.renderOrder=6;v.parts[k]=me;v.door.add(me)}body.add(v.door)}
   if(m.bike){const hy=m.type==='sport'?.86:m.type==='adv'?1.12:m.type==='cruiser'?1.02:1,rake=m.type==='cruiser'?.62:m.type==='sport'?.38:.44,hz=m.zf-rake*(hy-m.r)*.92;
     v.pivot=V3(0,hy,hz);v.axis=V3(0,hy-m.r,hz-m.zf).normalize();v.fork=new THREE.Group();v.fork.position.copy(v.pivot);v.front=new THREE.Group();v.front.position.copy(v.pivot).negate();v.fork.add(v.front);lean.add(v.fork);
-    for(const k of['paint','trim','glass','head'])if(G['f_'+k]){const me=new THREE.Mesh(G['f_'+k],k==='paint'?MAT.paint[ci]:MAT[k]);me.castShadow=k==='paint'||k==='trim';if(k==='glass')me.renderOrder=6;v.parts['f_'+k]=me;v.front.add(me)}
+    for(const k of['paint','trim','glass','head'])if(G['f_'+k]){const me=new THREE.Mesh(G['f_'+k],k==='paint'?paintOf(m,ci):MAT[k]);me.castShadow=k==='paint'||k==='trim';if(k==='glass')me.renderOrder=6;v.parts['f_'+k]=me;v.front.add(me)}
     v.arms=[];for(const s of[1,-1]){const a=['aU','aL','aH'].map(k=>{const me=new THREE.Mesh(G[k],MAT.rider);me.castShadow=true;v.parts.rider.add(me);return me});v.arms.push([s,...a])}v.A=G.arm;v.ls=9}
   if(v.parts.snow)v.parts.snow.visible=!!opt.snow;if(v.parts.rider)v.parts.rider.visible=!!opt.rider;
-  const wx=m.bike?[0]:[m.W/2-m.r*.34-.01+(m.flare||0),-(m.W/2-m.r*.34-.01+(m.flare||0))];
-  for(const z of[m.zf,m.zr])for(const x of wx){const p=new THREE.Group(),w=new THREE.Mesh(G.wheel,MAT.wheel);w.castShadow=true;p.position.set(x,m.r,z);p.add(w);(m.bike?(z>0?v.front:lean):root).add(p);v.wheels.push({p,w,front:z>0})}
+  const wx=m.bike?[0]:m.ms?[m.wx,-m.wx]:[m.W/2-m.r*.34-.01+(m.flare||0),-(m.W/2-m.r*.34-.01+(m.flare||0))];
+  for(const z of[m.zf,m.zr])for(const x of wx){const p=new THREE.Group(),w=new THREE.Mesh(m.ms&&x<0?G.wheelR:G.wheel,m.ms?VM.wheel(VM.C.cars[m.ms].wt):MAT.wheel);w.castShadow=true;p.position.set(x,m.r,z);p.add(w);const bl=[];for(const s of m.bike?[1,-1]:[Math.sign(x)||1]){if(!G.blur){G.blur=new THREE.CircleGeometry(m.r*(m.bike?.72:.63),30);G.blur.rotateY(Math.PI/2)}const d=new THREE.Mesh(G.blur,MAT.wblur);d.position.x=s*(m.bike?.035:m.r*.68*.44);d.rotation.y=s>0?0:Math.PI;d.visible=false;d.renderOrder=4;p.add(d);bl.push(d)}(m.bike?(z>0?v.front:lean):root).add(p);v.wheels.push({p,w,bl,front:z>0})}}
+  if(v.parts.rider)v.parts.rider.visible=!!opt.rider;if(v.parts.stand)v.parts.stand.visible=!opt.rider;
   const bl=new THREE.Mesh(new THREE.PlaneGeometry(m.W*1.5,m.L*1.22),MAT.blob);bl.rotation.x=-Math.PI/2;bl.position.y=.04;bl.renderOrder=3;root.add(bl);
   return v}
 const _q=new THREE.Quaternion(),_u=V3(0,1,0),_d=V3();
 // Front end turns about the steering head; arms are re-aimed at the grips.
-function steerBike(v){if(Math.abs(v.steer-v.ls)<.002)return;v.ls=v.steer;v.fork.quaternion.setFromAxisAngle(v.axis,v.steer);const{sh,hand}=v.A;
+function steerBike(v){if(Math.abs(v.steer-v.ls)<.002)return;v.ls=v.steer;v.fork.quaternion.setFromAxisAngle(v.axis,v.steer);if(!v.arms.length)return;const{sh,hand}=v.A;
   const seg=(me,a,b)=>{_d.copy(b).sub(a);const l=_d.length();me.position.copy(a);me.quaternion.setFromUnitVectors(_u,_d.divideScalar(l));me.scale.set(1,l,1)};
   for(const[s,U,Lo,H]of v.arms){const S=V3(s*.21,sh[1]-.02,sh[2]),h=V3(s*hand[0],hand[1],hand[2]).sub(v.pivot).applyQuaternion(v.fork.quaternion).add(v.pivot),E=V3(s*(hand[0]*.5+.19),(S.y+h.y)/2-.09,(S.z+h.z)/2-.05);seg(U,S,E);seg(Lo,E,h);H.position.copy(h)}}
-const setPaint=(v,ci)=>{v.ci=ci;if(v.parts.f_paint)v.parts.f_paint.material=MAT.paint[ci];v.parts.paint.material=MAT.paint[ci]};
-function poseVehicle(v){v.moved=true;v.root.position.set(v.x,v.y,v.z);v.root.rotation.set(-v.pitch,v.yaw,v.roll,'YXZ');
-  if(v.m.bike){v.lean.rotation.z=v.bodyRoll;steerBike(v)}else{if(v.parts.sw)v.parts.sw.rotation.set(.38,0,-(v.sw??v.steer*3));v.body.rotation.z=v.bodyRoll;v.body.rotation.x=v.bodyPitch}
-  for(const w of v.wheels){w.w.rotation.x=v.spin;if(w.front&&!v.m.bike)w.p.rotation.y=v.steer}}
+const setPaint=(v,ci)=>{v.ci=ci;const p=paintOf(v.m,ci);for(const k of['paint','d_paint','f_paint'])if(v.parts[k])v.parts[k].material=p;v.meshes=null};
+function poseVehicle(v){v.moved=true;if(v.tw)for(const[a,b]of v.tw)a.material=b.material;v.root.position.set(v.x,v.y,v.z);v.root.rotation.set(-v.pitch,v.yaw,v.roll,'YXZ');
+  if(v.m.bike){v.lean.rotation.z=v.bodyRoll;steerBike(v)}else{if(v.parts.sw)v.parts.sw.rotation.set(v.m.swr??.38,0,-(v.sw??v.steer*3));v.body.rotation.z=v.bodyRoll;v.body.rotation.x=v.bodyPitch;v.body.position.y=v.heave||0}
+  const fast=Math.abs(v.speed)>8.5&&save.set.mb>0;for(const w of v.wheels){for(const d of w.bl)d.visible=fast;if(w.dy!==undefined)w.p.position.y=(w.r??v.m.r)+w.dy;w.w.rotation.x=v.spin;if(w.front&&!v.m.bike)w.p.rotation.y=v.steer}}

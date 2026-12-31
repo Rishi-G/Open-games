@@ -1,0 +1,10 @@
+// Weather states blend into each other and drive clouds, fog, light, wet roads, settled snow, wind, grip and sound.
+const WX={sunny:{n:'Sunny',c:.24,wet:.12,w:.75},cloudy:{n:'Cloudy',c:.72,wet:.16,w:1},snow:{n:'Light snow',c:.76,snow:.42,cov:.45,wet:.25,fog:.16},blizzard:{n:'Heavy snow',c:1,snow:1,cov:.95,wet:.2,fog:.5,w:2.1},rain:{n:'Rain',c:.86,rain:.5,wet:.78,fog:.12,w:1.1},storm:{n:'Thunderstorm',c:1,rain:1,wet:1,fog:.26,w:2,th:1},fog:{n:'Fog',c:.6,fog:1,wet:.35,w:.4},mist:{n:'Morning mist',c:.32,fog:.55,wet:.22,w:.4}};
+const wx={k:'sunny',t:230,v:{c:.24,wet:.12,cov:0,fog:0,rain:0,snow:0,w:.75},flash:0,next:6,tun:0};
+function setWeather(k,now){wx.k=k;wx.t=130+Math.random()*130;if(now){const T=WX[k];for(const q in wx.v)wx.v[q]=T[q]||0}}
+function weather(dt,p){const S=save.set;if(S.weather!=='auto'){if(wx.k!==S.weather)setWeather(S.weather)}else if((wx.t-=dt)<=0){const low=green(p.x,p.z)>.4,L=[['sunny',4.5],['cloudy',2],['mist',.7],['fog',.5],['rain',low?2.4:.6],['storm',low?.8:.2],['snow',low?.2:2.2],['blizzard',low?0:.7]];let r=Math.random()*L.reduce((a,b)=>a+b[1],0);for(const[k,w]of L)if((r-=w)<=0){setWeather(k);break}}
+  const T=WX[wx.k],V=wx.v;for(const q in V){const tg=T[q]||0,sp=q==='cov'?(tg>V[q]?.018:.012):q==='wet'?(tg>V[q]?.03:.012):.09;V[q]+=clamp(tg-V[q],-sp*dt,sp*dt)}
+  W.cloud.value=V.c;W.wet.value=V.wet;W.rain.value=V.rain;const low=green(p.x,p.z);W.cover.value=V.cov*(1-.45*clamp(low,0,1));W.frost.value+=((V.snow>.05?Math.min(1,V.snow+.2):0)*(1-wx.tun)-W.frost.value)*Math.min(1,dt*.04);W.fogK=clamp(V.fog,0,1);W.fogD=.0125/clamp(Math.exp(-Math.max(cam.position.y*1.5-8,0)*.011),.35,1);W.fk.value=W.fogK*.92;W.windK=V.w;
+  wx.tun+=((inTunnel(p.x,p.z)?1:0)-wx.tun)*Math.min(1,dt*2.2);
+  if(T.th&&V.rain>.6&&(wx.next-=dt)<0){wx.next=5+Math.random()*13;wx.flash=1;const d=Math.random();setTimeout(()=>thunder(1-d*.6),300+d*2600)}wx.flash*=Math.exp(-dt*7);if(wx.flash>.55&&Math.random()<.06)wx.flash=1}
+const inTunnel=(x,z)=>W.tunnels.some(t=>{const m=t.P[(t.i0+t.i1)>>1];if(Math.hypot(m[0]-x,m[1]-z)>(t.i1-t.i0)*3.2)return false;for(let i=t.i0;i<=t.i1;i++)if(Math.hypot(t.P[i][0]-x,t.P[i][1]-z)<8.5)return true;return false});
