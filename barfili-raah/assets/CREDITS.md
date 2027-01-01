@@ -27,7 +27,8 @@ The auto-rickshaw, goods truck and minibus were modelled for this game.
 ## Street props, plants and surfaces
 
 - Poly Haven (https://polyhaven.com), CC0
-- ambientCG (https://ambientcg.com), CC0
+- Skies (high dynamic range photographs), Poly Haven, CC0: Kloofendal 48d Partly Cloudy, Kloppenheim 06, Overcast Soil. Re-encoded, and the sun disc removed.
+- ambientCG (https://ambientcg.com), CC0: among them Asphalt 010 and 012, Ice 002 and 003
 - Fir and leaf photographs: ez-tree by Daniel Greenheck (https://github.com/dgreenheck/ez-tree), MIT License, Copyright (c) 2024 Daniel Greenheck. The licence text above applies to it as well.
 - Shop interiors were rendered for this game in Blender from Poly Haven models.
 

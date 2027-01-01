@@ -57,20 +57,38 @@ PBR.paint=(m,own)=>{m.onBeforeCompile=s=>{s.uniforms.sunD=W.sunD;s.uniforms.sunK
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   {float nr=clamp(1.-length(vViewPosition)/9.,0.,1.);vec3 c=floor(dP*650.);vec3 f=fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5)-.5;normal=normalize(normal+f*.13*nr*(1.-gr));}`)
   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=(1.-gr)*(1.-rs)*(1.-sc*.3);')};m.customProgramCacheKey=()=>'paint'+!!own;return m};
-// Melt-water on asphalt: puddles are smooth and dark, dry parts stay rough.
-PBR.wet=m=>{m.defines={...m.defines,WET:1};m.onBeforeCompile=s=>{s.uniforms.sunD=W.sunD;s.uniforms.sunK=W.sunK;W.hook(s);
+// Rings of falling drops: slope of the water surface at p
+PBR.RING=`vec2 ring1(vec2 q){vec2 c=floor(q),f=fract(q)-.5;float h=h3(vec3(c,1.)),b=wt*1.5+h,t=fract(b);vec2 e=f-(vec2(h3(vec3(c,2.)),h3(vec3(c,3.)))-.5)*.5;float d=length(e)+1e-4,r=t*.42;return e/d*sin((d-r)*58.)*exp(-abs(d-r)*30.)*(1.-t)*step(h3(vec3(c,floor(b))),rain);}
+vec2 rings(vec2 p){return ring1(p*3.1)+ring1(p*4.3+7.7);}`;
+// Asphalt, built from photographed surface, normal, roughness and displacement maps (ambientCG, Poly Haven).
+// Dry it is rough and hardly reflects. Water darkens it, then fills cracks, wheel ruts and hollows from the lowest point up; only that standing water is a mirror.
+PBR.wet=m=>{m.defines={...m.defines,WET:1};const H=AS.image('rah.jpg',{srgb:false}),N=AS.image('ran.jpg',{srgb:false});m.onBeforeCompile=s=>{s.uniforms.sunD=W.sunD;s.uniforms.sunK=W.sunK;W.hook(s);RUT.uni(s);Object.assign(s.uniforms,{aH:{value:H},aN:{value:N},pud:W.pud,ice:W.ice});
   s.vertexShader='varying vec3 dW;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
   #ifdef USE_INSTANCING
   dW=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
   #else
   dW=(modelMatrix*vec4(position,1.)).xyz;
   #endif`);
-  s.fragmentShader='varying vec3 dW;float wetK;uniform float wet,cover,rain,wt;\n'+PBR.GRIME+'\n'+s.fragmentShader.replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
-  {float l=dot(diffuseColor.rgb,vec3(.33)),n=n3(vec3(dW.xz*.11,1.))*.6+n3(vec3(dW.xz*.42,7.))*.3+n3(vec3(dW.xz*1.7,3.))*.1;wetK=smoothstep(mix(.74,.2,wet),mix(.92,.5,wet),n)*(1.-smoothstep(.2,.42,l));float damp=wet*.55*(1.-smoothstep(.2,.42,l));diffuseColor.rgb*=1.-damp*.45;
-  roughnessFactor=mix(mix(roughnessFactor,.34,damp),.07,wetK);diffuseColor.rgb*=mix(1.,.5,wetK);float sn=smoothstep(1.02-cover,1.32-cover,n3(vec3(dW.xz*.35,5.))*.5+n3(vec3(dW.xz*1.6,2.))*.3+.2*cover+.12)*step(.01,cover);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.76,.81,.88),sn);roughnessFactor=mix(roughnessFactor,.9,sn);wetK*=1.-sn;}`)
+  s.fragmentShader='varying vec3 dW;float wetK,snK,aK;vec3 aF;uniform sampler2D aH,aN;uniform float wet,cover,rain,wt,pud,ice;\n'+PBR.GRIME+'\n'+PBR.RING+'\n'+RUT.glsl+'\n'+s.fragmentShader.replace('#include <metalnessmap_fragment>',`float metalnessFactor=0.;
+  {float dist=length(vViewPosition);aK=1.-smoothstep(9.,38.,dist);vec2 xz=dW.xz;
+   // displacement: stones and cracks shift with the line of sight
+   vec3 V=normalize(cameraPosition-dW);vec2 q=xz*.55;float h0=texture2D(aN,q).b;q+=V.xz/max(V.y,.22)*(h0-.62)*.022*aK;aF=texture2D(aN,q).rgb;vec3 M=texture2D(aH,xz*.073).rgb;
+   float line=smoothstep(.2,.42,dot(diffuseColor.rgb,vec3(.33)));
+   float rx=abs(vMapUv.x-.5)*13.,lane=exp(-pow((rx-1.8)/.5,2.))+exp(-pow((rx-3.6)/.5,2.)),edge=smoothstep(4.6,6.,rx);
+   float H=mix(.5,aF.b,aK)*.3+M.r*.5+M.g*.2-lane*.13-edge*.07;
+   diffuseColor.rgb*=mix(1.,.7+.42*aF.b,aK*(1.-line*.6));
+   roughnessFactor=clamp(roughnessFactor*.55+.46+(M.b-.5)*.14,.5,1.);
+   float damp=wet*(1.-line*.45);wetK=smoothstep(-.02,.045,pud*.66-.06-H)*(1.-line*.5)*step(.01,pud);
+   diffuseColor.rgb*=1.-damp*.5;roughnessFactor=mix(roughnessFactor,.47+.2*M.b,damp);
+   // hard frost: puddles turn to milky ice
+   float ic=wetK*ice;diffuseColor.rgb*=mix(1.,.62,wetK);roughnessFactor=mix(roughnessFactor,.035,wetK);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.41,.47)*(.6+.5*M.g),ic*.75);roughnessFactor=mix(roughnessFactor,.1+.3*aF.b,ic);
+   // snow settles in the hollows first; wheels keep the lanes thinner and press ruts
+   float rr=cover>.01?rut(xz):0.;snK=cover>.01?smoothstep(.02,.3,cover*1.28-.06-(H*.55+n3(vec3(xz*.35,5.))*.32)-lane*.2*(1.-smoothstep(.75,1.,cover))):0.;snK*=1.-rr*.74;
+   diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.77,.82,.89),vec3(.5,.55,.63),rr),snK);roughnessFactor=mix(roughnessFactor,.86,snK);wetK*=1.-snK;}`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-  normal=normalize(mix(normal,normalize(vNormal),wetK*.9));
-  if(rain>.02){vec2 q=dW.xz*2.4,c=floor(q),f=fract(q)-.5;float h=h3(vec3(c,1.)),t=fract(wt*1.3+h),d=length(f-(vec2(h3(vec3(c,2.)),h3(vec3(c,3.)))-.5)*.5),w=sin((d-t*.5)*46.)*exp(-abs(d-t*.5)*22.)*(1.-t)*rain;normal=normalize(normal+mat3(viewMatrix)*vec3(f.x,0.,f.y)*w*1.6*max(wetK,.25));}`)};m.customProgramCacheKey=()=>'wet';return m};
+  {vec2 g=(aF.rg-.5)*2.;g.y=-g.y;mat3 vm=mat3(viewMatrix);normal=normalize(normal+vm*vec3(g.x,0.,g.y)*1.15*aK*(1.-snK*.8));
+   if(snK>.02){vec2 p=dW.xz;float a=rut(p),e=.11;vec2 d=vec2(rut(p+vec2(e,0.))-a,rut(p+vec2(0.,e))-a);normal=normalize(normal+vm*vec3(d.x,0.,d.y)*1.5*snK);}
+   normal=normalize(mix(normal,normalize(vNormal),wetK*.96));if(rain>.02&&wetK>.05){vec2 r=rings(dW.xz)*(1.-smoothstep(10.,30.,length(vViewPosition)));normal=normalize(normal+vm*vec3(r.x,0.,r.y)*.55*wetK*(1.-ice));}}`)};m.customProgramCacheKey=()=>'wet';return m};
 // Lamps: moulded lens ribs and a hot centre instead of one flat glow.
 PBR.lens=(m,rib)=>{m.onBeforeCompile=s=>{s.uniforms.sunD=W.sunD;s.uniforms.sunK=W.sunK;W.hook(s);PBR.local(s);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   {float a=abs(fract(dP.x*${rib}.)-.5)*2.,b=abs(fract(dP.y*${rib}.)-.5)*2.;totalEmissiveRadiance*=.35+.85*(1.-a*a)*(1.-b*b*.6);}`)};m.customProgramCacheKey=()=>'lens'+rib;return m};

@@ -11,8 +11,14 @@ uniform sampler2D pT;uniform mat4 pM;uniform vec4 pN;uniform float pK;
 vec3 liveRefl(vec3 n,float rough,vec3 ibl,vec3 vd){
   #ifdef WET
   // planar mirror: the scene drawn again from below the road, looked up in screen space and stretched by ripples
-  {vec3 w=cameraPosition-vViewPosition*mat3(viewMatrix);float k=pK*(1.-smoothstep(.3,.62,rough))*(1.-smoothstep(.25,1.1,abs(dot(w,pN.xyz)-pN.w)));
-   if(k>.01){vec4 q=pM*vec4(w,1.);vec3 wn=inverseTransformDirection(n,viewMatrix)-pN.xyz;vec2 uv=q.xy/q.w+wn.xz*vec2(.05,.12);wn+=vec3(sin(w.x*3.1+w.z*1.7),0.,cos(w.z*2.7-w.x*1.3))*.012;uv=q.xy/q.w+wn.xz*vec2(.07,.2);float b=.9+rough*9.;vec3 c=(textureLod(pT,uv,b).rgb*2.+textureLod(pT,uv+vec2(0.,.012),b+.6).rgb+textureLod(pT,uv-vec2(0.,.012),b+.6).rgb)*.25;ibl=mix(ibl,c*c*1.75+c*.08,k*.92);}
+  {vec3 w=cameraPosition-vViewPosition*mat3(viewMatrix);
+   #ifdef WATER
+   float k=pK*(1.-smoothstep(.25,.5,rough))*(1.-smoothstep(.1,.4,abs(dot(w,pN.xyz)-pN.w)));
+   #else
+   float k=pK*(1.-smoothstep(.3,.62,rough))*(1.-smoothstep(.3,1.3,abs(dot(w,pN.xyz)-pN.w)));
+   #endif
+   
+   if(k>.01){vec4 q=pM*vec4(w,1.);vec3 wn=inverseTransformDirection(n,viewMatrix)-pN.xyz;vec2 uv=q.xy/q.w+wn.xz*vec2(.09,.24);float b=.35+rough*9.;vec3 c=(textureLod(pT,uv,b).rgb*2.+textureLod(pT,uv+vec2(0.,.012),b+.6).rgb+textureLod(pT,uv-vec2(0.,.012),b+.6).rgb)*.25;ibl=mix(ibl,c*c*1.45+c*.06,k*.94);}
    return ibl;}
   #endif
   if(rK<.01||rough>.42)return ibl;
@@ -89,13 +95,15 @@ FX.reflect=(p,hide)=>{const ren=FX.ren;if(!FX.live()||!p){W.rK.value=0;return}
   for(let i=0;i<steps;i++){if(FX.face===0)FX.cc.position.set(p.x,p.y+1.15,p.z);FX.cc.updateMatrixWorld(true);ren.setRenderTarget(FX.cubes[1],FX.face);ren.clear();ren.render(FX.sc,FX.cc.children[FX.face]);if(++FX.face===6){FX.face=0;FX.cubes.reverse();W.rC.value=FX.cubes[0].texture;W.rP.value.copy(FX.cc.position);W.rK.value=1;FX.ready=true}}
   hide.forEach((o,i)=>o.visible=vis[i]);ren.shadowMap.needsUpdate=nu;ren.setRenderTarget(null)};
 // Mirror camera under the road plane at the player's position, with an oblique near plane so nothing below the road leaks in
-FX.mirror=(cam,p,hide)=>{const ren=FX.ren;if(!FX.live()||cam.position.y>p.y+30){W.pK.value=0;return}
-  if(TOUCH&&FX.pf++%2)return;const e=3,nx=ground(p.x-e,p.z)-ground(p.x+e,p.z),nz=ground(p.x,p.z-e)-ground(p.x,p.z+e),flat=SR.on?{y:SR.y+.07}:inTown(p.x,p.z),n=flat?V3(0,1,0):V3(nx,2*e,nz).normalize(),o=V3(p.x,flat?flat.y+.03:ground(p.x,p.z),p.z),d=n.dot(o);
+// The plane that is worth a second look at the scene: a lake in view, or standing water on the road. Dry country needs none.
+FX.plane=(cam,p)=>{if(SR.on)return{y:SR.y+.07};if(FX.level<1&&!photo.on&&PACE.cut>1)return null;const c=cam.position,f=cam.getWorldDirection(FX.pv.q||(FX.pv.q=V3())),wet=Math.max(W.pud.value>.12?1:0,W.wet.value>.5?1:0);let b=null,bd=wet?45:520;for(const L of LAKES){const dx=L.x-c.x,dz=L.z-c.z,d=Math.hypot(dx,dz),e=d-L.r;if(e>bd||c.y<L.y+.2||c.y>L.y+170||(e>0&&(dx*f.x+dz*f.z)/d<-.15-.9*L.r/d)||L.o&&!L.o.visible)continue;b=L;bd=e}if(b)return{y:b.y-.03,lake:b};return wet&&c.y<p.y+30?inTown(p.x,p.z)||{}:null};
+FX.mirror=(cam,p,hide)=>{const ren=FX.ren,at=FX.plane(cam,p);if(!at){W.pK.value=0;FX.pf=0;return}
+  if(TOUCH&&FX.pf++%2&&FX.pa===(at.lake||0))return;FX.pa=at.lake||0;const e=3,nx=ground(p.x-e,p.z)-ground(p.x+e,p.z),nz=ground(p.x,p.z-e)-ground(p.x,p.z+e),flat=at.y!==undefined?at:null,n=flat?V3(0,1,0):V3(nx,2*e,nz).normalize(),o=V3(p.x,flat?flat.y+.03:ground(p.x,p.z),p.z),d=n.dot(o);
   const c=FX.pc,R=v=>v.addScaledVector(n,-2*(v.dot(n)-d));cam.updateMatrixWorld();c.position.copy(R(cam.position.clone()));const t=R(V3(0,0,-1).applyQuaternion(cam.quaternion).add(cam.position));c.up.set(0,1,0).applyQuaternion(cam.quaternion);c.up.addScaledVector(n,-2*c.up.dot(n));c.lookAt(t);
   c.projectionMatrix.copy(cam.projectionMatrix);c.updateMatrixWorld();W.pM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
   const pl=new THREE.Plane().setFromNormalAndCoplanarPoint(n,o).applyMatrix4(c.matrixWorldInverse),cp=new THREE.Vector4(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant),m=c.projectionMatrix.elements,q=new THREE.Vector4((Math.sign(cp.x)+m[8])/m[0],(Math.sign(cp.y)+m[9])/m[5],-1,(1+m[10])/m[14]);cp.multiplyScalar(2/cp.dot(q));m[2]=cp.x;m[6]=cp.y;m[10]=cp.z+1-.003;m[14]=cp.w;
-  hide=hide.concat(TOUCH?W.small:PR.thin);const vis=hide.map(x=>x.visible),nu=ren.shadowMap.needsUpdate;ren.shadowMap.needsUpdate=false;hide.forEach(x=>x.visible=false);const k=W.pK.value;W.pK.value=0;const far=W.chunks.filter(k2=>k2.o.visible&&k2.o.isInstancedMesh&&Math.hypot(k2.x-p.x,k2.z-p.z)>(TOUCH?90:150));far.forEach(k2=>k2.o.visible=false);
-  const ro=W.roads,rv=ro.map(x=>x.visible);ro.forEach(x=>x.visible=false);ren.setRenderTarget(FX.pl);ren.clear();ren.render(FX.sc,c);ren.setRenderTarget(null);ro.forEach((x,i)=>x.visible=rv[i]);far.forEach(k2=>k2.o.visible=true);
+  hide=hide.concat(TOUCH?W.small:PR.thin);const vis=hide.map(x=>x.visible),nu=ren.shadowMap.needsUpdate;ren.shadowMap.needsUpdate=false;hide.forEach(x=>x.visible=false);const k=W.pK.value;W.pK.value=0;const lo=at.lake&&at.lake.o,lv=lo&&lo.visible;if(lo)lo.visible=false;const far=W.chunks.filter(k2=>k2.o.visible&&k2.o.isInstancedMesh&&Math.hypot(k2.x-p.x,k2.z-p.z)>(TOUCH?90:150));far.forEach(k2=>k2.o.visible=false);
+  const ro=W.roads,rv=ro.map(x=>x.visible);ro.forEach(x=>x.visible=false);ren.setRenderTarget(FX.pl);ren.clear();ren.render(FX.sc,c);ren.setRenderTarget(null);ro.forEach((x,i)=>x.visible=rv[i]);if(lo)lo.visible=lv;far.forEach(k2=>k2.o.visible=true);
   hide.forEach((x,i)=>x.visible=vis[i]);ren.shadowMap.needsUpdate=nu;W.pN.value.set(n.x,n.y,n.z,d);W.pK.value=1};
 // Camera motion since the last picture, as one matrix from this frame's clip space to the previous frame's.
 // Positions are kept relative to the camera so nothing jitters far from the map centre.
