@@ -36,6 +36,19 @@ python3 -m http.server 8000
 
 WASD चलाना, Space हैंडब्रेक, E उतरना या बैठना, G गाड़ी चुनना, V अगली गाड़ी, C कैमरा, M नक्शा, H हॉर्न, R सीधा करना। फ़ोन पर बटन और जॉयस्टिक स्क्रीन पर हैं।
 
+### Android ऐप
+
+`android/` में ऐप का कोड है। पूरा गेम ऐप के अंदर रहता है, इसलिए बिना इंटरनेट भी चलता है। Ubuntu पर:
+
+```sh
+sudo apt install default-jdk-headless aapt apksigner zipalign dalvik-exchange libandroid-23-java android-sdk-platform-23
+cd android
+curl -LO https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js
+KEY_STORE=/path/to/your.keystore KEY_PASS=... ./build.sh
+```
+
+नया वर्शन बनाते समय `CODE` बढ़ाओ (जैसे `CODE=2 NAME=1.1`) और वही keystore इस्तेमाल करो। Keystore कभी GitHub पर मत डालना।
+
 ### कोड
 
 | फ़ाइल | काम |

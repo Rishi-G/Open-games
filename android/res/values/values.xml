@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">Barfili Raah</string>
+  <color name="deep">#0b141d</color>
+  <style name="Game" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+    <item name="android:windowBackground">@drawable/splash</item>
+    <item name="android:statusBarColor">@color/deep</item>
+    <item name="android:navigationBarColor">@color/deep</item>
+  </style>
+</resources>
