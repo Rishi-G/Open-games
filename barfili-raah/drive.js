@@ -1,5 +1,5 @@
 // Vehicle dynamics: engine torque, gearbox, tyre grip by surface and weather, suspension, weight transfer, damage.
-const SURF=['Asphalt','Snow','Ice','Gravel','Mud'],G_STEER=[1,.74,.24,.76,.66],G_ROLL=[.012,.1,.018,.06,.17],G_BUMP=[.004,.02,.004,.034,.045];
+const SURF=['Asphalt','Snow','Ice','Gravel','Mud','Grass','Water'],G_STEER=[1,.74,.24,.76,.66,.84,.5],G_ROLL=[.012,.1,.018,.06,.17,.05,.7],G_BUMP=[.004,.02,.004,.034,.045,.018,.02];
 const GEARS=[.16,.28,.42,.58,.77,1.03];
 function specs(m){if(m.k)return m.k;const ev=!!m.ev,g=ev?[1.02]:GEARS,k={ev,g,mass:Math.round(m.bike?185+m.top*.16:m.tri?420:m.L*m.W*m.H*118),red:m.bike?(m.type==='sport'?12500:7200):m.type==='super'?8800:ev?14000:m.type==='bus'||m.type==='truck'||m.type==='pickup'?4600:6600};
   k.share=m.bike?.92:['suv','cuv','off','pickup'].includes(m.type)||ev?1:.76;k.force=(i,r)=>m.a*1.2*tq(r,ev)*(ev?1.15:Math.pow(.42/g[i],.62));const top=m.top/3.6;k.aero=Math.max(.0002,(k.force(g.length-1,1/g[g.length-1]*.98)-G_ROLL[0]*top-.3)/(top*top));return m.k=k}
@@ -35,7 +35,7 @@ function drive(v,I,dt){const m=v.m,K=specs(m),S=save.set,s=Math.sin(v.yaw),c=Mat
     v.yaw+=v.yr*dt;vs*=Math.exp(-dt*(I.hb?1.5:7.5)*gr*(m.bike?1.4:1));const s2=Math.sin(v.yaw),c2=Math.cos(v.yaw);v.vx=s2*vl+c2*vs;v.vz=c2*vl-s2*vs;
     const k=Math.min(1,dt*(I.hb?2.2:lock?3:11/(1+spin*2.4))*gr);v.dx=(v.dx??v.vx)+(v.vx-(v.dx??v.vx))*k;v.dz=(v.dz??v.vz)+(v.vz-(v.dz??v.vz))*k;v.slip=v.dx*c2-v.dz*s2}
   else{v.dx=v.dx??v.vx;v.dz=v.dz??v.vz;v.airT=(v.airT||0)+dt}
-  v.x=clamp(v.x+(v.dx??v.vx)*dt,-2320,2320);v.z=clamp(v.z+(v.dz??v.vz)*dt,-2320,2320);
+  v.x=clamp(v.x+(v.dx??v.vx)*dt,-HALF+70,HALF-70);v.z=clamp(v.z+(v.dz??v.vz)*dt,-HALF+70,HALF-70);
   collide(v);
   /* --- height, suspension, body motion --- */
   const g2=(ground(v.x+s*w2,v.z+c*w2)+ground(v.x-s*w2,v.z-c*w2))/2;v.vy-=19*dt;v.y+=v.vy*dt;if(v.y<=g2){if(v.vy<-5){thud(-v.vy*.6);v.hv=(v.hv||0)+v.vy*.05;if(v===P.veh){shake=Math.min(1,shake-v.vy*.05);if(v.vy<-11)hurt(v,0,1,-v.vy-6)}if(v.airT>.45&&v===P.veh)award('air',v.airT)}v.airT=0;v.y=lerp(v.y,g2,g2-v.y<.3?Math.min(1,dt*22):1);v.vy=clamp(slope*vl,-14,14)}
@@ -47,10 +47,10 @@ function drive(v,I,dt){const m=v.m,K=specs(m),S=save.set,s=Math.sin(v.yaw),c=Mat
   const tp=Math.tan(v.pitch),tr=Math.tan(v.roll);for(const w of v.wheels){const px=w.x??(w.x=w.p.position.x),pz=w.z??(w.z=w.front?m.zf:m.zr),t=m.bike?0:clamp(ground(v.x+s*pz+c*px,v.z+c*pz-s*px)-(v.y+pz*tp+px*tr)+noise(v.x*2.3+px*9,v.z*2.3+pz*9)*bump*1.6,-.1,.12);w.dy=(w.dy||0)+((on?t:-.09)-(w.dy||0))*Math.min(1,dt*26)}
   v.speed=vl;v.spin+=lock?0:roll(vl/m.r+(spin+(I.thr&&su?I.thr*.15:0))*32,dt,m);v.on=on;v.wspin=spin;v.lock=lock;poseVehicle(v);
   const sl=Math.abs(v.slip||0);v.skid=on?clamp(Math.max(sl/5-.35,spin*.9,lock*.8,I.hb&&av>4?.6:0),0,1)*(su===0?1:.4):0;
-  if(on&&av>3){const wetS=su===0?W.wet.value*sstep(.3,1,W.wet.value):0,pr=su?clamp(av/16+sl/6,0,1):Math.max(wetS*clamp(av/18,0,1),v.skid*.8);if(pr>.05&&Math.random()<pr*dt*70){const o=m.bike?0:(Math.random()<.5?1:-1)*m.W*.42;puff(v.x+s*m.zr+c*o,v.y+.15,v.z+c*m.zr-s*o,v.dx*.35+rand(1),1+Math.random()*(su===4?2.6:1.5),v.dz*.35+rand(1),su===1||su===2?0:su===0?(v.skid>.3&&wetS<.4?3:1):2)}}
+  if(on&&av>3){const wetS=su===0?W.wet.value*sstep(.3,1,W.wet.value):0,pr=su===5?clamp(av/60+sl/7,0,.6):su?clamp(av/16+sl/6,0,1):Math.max(wetS*clamp(av/18,0,1),v.skid*.8);if(pr>.05&&Math.random()<pr*dt*70){const o=m.bike?0:(Math.random()<.5?1:-1)*m.W*.42;puff(v.x+s*m.zr+c*o,v.y+.15,v.z+c*m.zr-s*o,v.dx*.35+rand(1),1+Math.random()*(su===4?2.6:1.5),v.dz*.35+rand(1),su===1||su===2?0:su===6?1:su===0?(v.skid>.3&&wetS<.4?3:1):2)}}
   // clouds from sliding or spinning tyres: rubber smoke on dry road, plumes of powder on snow
-  if(on&&(av>3||spin>.4)&&(su?su!==4&&su!==3&&sl>2.2:v.skid>.22&&W.wet.value<.5))for(const e of m.bike?[0]:[1,-1])if(Math.random()<Math.min(1.2,su?sl*.14:v.skid*1.15)*dt*(TOUCH?34:64)){const o=e*(m.W/2-.18);puff(v.x+s*m.zr+c*o+rand(.12),v.y+.18,v.z+c*m.zr-s*o+rand(.12),v.dx*.32+rand(.7),.35+Math.random()*(su?1.3:.6),v.dz*.32+rand(.7),su?0:3)}
-  if(v===P.veh){if(m.bike)noReverse(v,I,av,dt);marks(v,on&&(su===1||su===3||su===4)?1:on&&v.skid>.25?2:0);const d=av*dt;if(!m.k.ev||1)v.fuel=Math.max(0,(v.fuel??1)-d/52000*(1+I.thr*1.4));v.wear=Math.min(1,(v.wear||0)+(v.skid*dt*.004+d/900000));W.dirt.value=clamp(W.dirt.value+(su===4||su===3?d*.0005:su===1?d*.00016:d*.00002)-W.rain.value*dt*.006,.12,1);save.st.dist+=d;save.st.top=Math.max(save.st.top,av*3.6)}}
+  if(on&&(av>3||spin>.4)&&(su?su!==4&&su!==3&&sl>2.2:v.skid>.22&&W.wet.value<.5))for(const e of m.bike?[0]:[1,-1])if(Math.random()<Math.min(1.2,su?sl*.14:v.skid*1.15)*dt*(TOUCH?34:64)){const o=e*(m.W/2-.18);puff(v.x+s*m.zr+c*o+rand(.12),v.y+.18,v.z+c*m.zr-s*o+rand(.12),v.dx*.32+rand(.7),.35+Math.random()*(su?1.3:.6),v.dz*.32+rand(.7),su>4?2:su?0:3)}
+  if(v===P.veh){if(m.bike)noReverse(v,I,av,dt);marks(v,on&&(su===1||su===3||su===4||su===5&&sl>1.5)?1:on&&v.skid>.25?2:0);const d=av*dt;if(!m.k.ev||1)v.fuel=Math.max(0,(v.fuel??1)-d/52000*(1+I.thr*1.4));v.wear=Math.min(1,(v.wear||0)+(v.skid*dt*.004+d/900000));W.dirt.value=clamp(W.dirt.value+(su===4||su===3?d*.0005:su===1||su===5?d*.00016:d*.00002)-W.rain.value*dt*.006,.12,1);save.st.dist+=d;save.st.top=Math.max(save.st.top,av*3.6)}}
 
 // Motorcycles have no reverse gear. The rider is told once or twice how to get out of a tight spot.
 let nrT=0,nrN=0,nrB=0,nrS=0;

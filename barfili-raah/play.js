@@ -18,9 +18,9 @@ function gpsTick(dt,m){if(!GPS.dest)return;GPS.cool-=dt;const p=GPS.path;if(!p){
   GPS.turn=null;for(let i=b+1;i<p.length-2;i++){const s=GPS.c[i]-GPS.c[b];if(s>320)break;const q=p[Math.max(0,i-2)],r=p[i],t=p[Math.min(p.length-1,i+2)];let a=Math.atan2(t[0]-r[0],t[1]-r[1])-Math.atan2(r[0]-q[0],r[1]-q[1]);a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>.7&&s>4){GPS.turn=[a>0?1:-1,s];break}}}
 
 /* ---------- zones and speed limits ---------- */
-const LIM=[90,60,60,60,60,70,50,80,90,80,50,80,60,30,30,70];
-const ZONES={town:'Snowy Town',ring:'Ring Valley',high:'Mountain Highway',alpine:'Alpine Village',forest:'Pine Forest',metro:'Metro City',country:'Open Countryside'};
-function zoneAt(x,z){const T=townAt(x,z,25);if(T)return T===TOWNS[0]?'town':'metro';if(Math.hypot(x-W.alpine[0],z-W.alpine[1])<170)return'alpine';if(green(x,z)>.45)return'country';if(z<-690||x<-1000&&z<100)return'high';if(forest(x,z)>.35)return'forest';return'ring'}
+const LIM=[90,60,60,60,60,70,50,80,90,80,50,80,60,30,30,70,60,60,70,30,80,70,50];
+const ZONES={town:'Hill Town',ring:'Ring Valley',high:'Mountain Highway',alpine:'Alpine Village',forest:'Pine Forest',metro:'Metro City',country:'Open Countryside',north:'Saffron Pass',west:'Cedar Valley',south:'Lake Country',east:'East Ridge'};
+function zoneAt(x,z){const T=townAt(x,z,25);if(T)return T===TOWNS[0]?'town':'metro';if(Math.hypot(x-W.alpine[0],z-W.alpine[1])<170)return'alpine';if(green(x,z)>.45)return'country';if(z<-1880)return'north';if(x<-2120)return'west';if(z>1760)return'south';if(x>2120)return'east';if(z<-690||x<-1000&&z<100)return'high';if(forest(x,z)>.35)return'forest';return'ring'}
 function limitAt(x,z){const T=townAt(x,z,8);if(T)return T===TOWNS[0]?40:50;const[n,d]=nearNode(x,z);return d<16&&GPS.l[n]<100?LIM[GPS.l[n]]||60:0}
 
 /* ---------- events ---------- */
@@ -30,8 +30,8 @@ const MED=['Finished','Bronze','Silver','Gold'];
 const mkCol=(c,r,h)=>{const g=new THREE.CylinderGeometry(r,r,h,40,1,true);g.translate(0,h/2,0);const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color(c)},h:{value:h},t:{value:0}},vertexShader:'varying float v;varying float a;varying float nr;uniform float h;void main(){v=position.y/h;nr=smoothstep(4.,22.,distance(cameraPosition,(modelMatrix*vec4(0.,1.,0.,1.)).xyz));a=atan(position.x,position.z);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 c;uniform float t;varying float v,a,nr;void main(){float k=pow(clamp(1.-v,0.,1.),2.6)*.2*nr+smoothstep(.02,.0,abs(v-.012))*.45;k*=.8+.2*sin(a*12.+t*2.);gl_FragColor=vec4(c*k,1.);}'}));m.renderOrder=7;return m};
 function initJobs(){const li=f=>LOOP[Math.round(LOOP.length*f/12)%LOOP.length],pi=(Q,a,b,n)=>Array.from({length:n},(_,i)=>Q[Math.round((Q.length-1)*lerp(a,b,(i+1)/n))]),yaw=(Q,f,s=1)=>along(Q,clamp(Math.round((Q.length-1)*f),1,Q.length-2),0)[3]+(s<0?Math.PI:0),st=(Q,f,s=1)=>{const q=along(Q,clamp(Math.round((Q.length-1)*f),1,Q.length-2),2.7*s);return[q[0],q[1]]},M=TOWNS[1],m=(i,j)=>[M.x+i*M.step,M.z+j*M.step],HW=RD(R.high),CO=RD(R.country),FT=RD(R.trail),F2=RD(R.trail2),VI=RD(R.view);
   jobs=[
-    {n:'Tea Delivery',ty:'deliver',at:[2.7,66],yaw:0,pts:[[0,120],[90,135],[180,45],[135,-90],[0,-135],[-90,-45],[-135,90]],d:'Seven stops around the snowy town before the tea goes cold.'},
-    {n:'Winter Fair Round',ty:'deliver',at:[90+2.7,-20],yaw:Math.PI,pts:[[90,-90],[0,-90],[-90,-90],[-135,0],[-90,90],[0,45],[45,0],[90,-45]],d:'Bring in the last goods for the fair: eight stalls are waiting around Snowy Town.'},
+    {n:'Tea Delivery',ty:'deliver',at:[2.7,66],yaw:0,pts:[[0,120],[90,135],[180,45],[135,-90],[0,-135],[-90,-45],[-135,90]],d:'Seven stops around Hill Town before the tea goes cold.'},
+    {n:'Hill Fair Round',ty:'deliver',at:[90+2.7,-20],yaw:Math.PI,pts:[[90,-90],[0,-90],[-90,-90],[-135,0],[-90,90],[0,45],[45,0],[90,-45]],d:'Bring in the last goods for the fair: eight stalls are waiting around Hill Town.'},
     {n:'Lake Run',ty:'time',at:st(RD(1),.62),yaw:yaw(RD(1),.62),pts:[li(.5),li(1),[LAKE.x+60,LAKE.z-40],[LAKE.x-60,LAKE.z+40],[LAKE.x+20,LAKE.z+70],li(1.4),li(2)],d:'Down to the frozen lake, across the ice and back to the ring road.'},
     {n:'Mountain Rally',ty:'mount',at:st(PASS,.02),yaw:yaw(PASS,.02),pts:pi(PASS,.04,.97,9),d:'The pass, end to end. Hairpins, drops and guard rails.'},
     {n:'Highway Storm',ty:'time',at:st(LOOP,.8),yaw:yaw(LOOP,.8),pts:[10.2,11,11.8,.6,1.4,2.2,3].map(li),d:'A long fast run on the ring highway, through traffic.'},
@@ -46,6 +46,10 @@ function initJobs(){const li=f=>LOOP[Math.round(LOOP.length*f/12)%LOOP.length],p
     {n:'Ridge Track',ty:'off',lv:2,at:st(F2,.03),yaw:yaw(F2,.03),pts:pi(F2,.07,.96,8),d:'Mud, gravel and the old wooden bridge.'},
     {n:'Town Parking',ty:'park',at:[92.7,10],yaw:0,t:110,pts:[[95.7,45,0],[45,-95.7,-Math.PI/2],[-95.7,-38,Math.PI]],d:'Three kerbside bays. Straight, inside the lines, no scratches.'},
     {n:'Car Park Precision',ty:'park',at:[W.lot[0]+55-3,W.lot[1]+44],yaw:Math.PI,t:120,pts:[0,10,5].map(i=>[W.lot[0]-28+(i%7)*9.3,W.lot[1]+(i<7?-22:22),i<7?0:Math.PI]),d:'Find the three empty bays between the pillars of the Metro car park.'},
+    {n:'Saffron Pass Climb',ty:'mount',at:st(RD(R.north),.02),yaw:yaw(RD(R.north),.02),pts:pi(RD(R.north),.05,.55,11),d:'From Metro up to the snow line, over the highest road on the map.'},
+    {n:'Cedar Valley Rally',ty:'time',at:st(RD(R.west),.02),yaw:yaw(RD(R.west),.02),pts:pi(RD(R.west),.06,.97,11),d:'The long western valley between the big ranges, end to end.'},
+    {n:'Lake Country Run',ty:'race',lv:2,at:st(RD(R.south),.02),yaw:yaw(RD(R.south),.02),Q:RD(R.south),a:.02,b:.5,pts:pi(RD(R.south),.05,.49,10),rv:27,d:'Round Blue Lake and through the southern hills against three rivals.'},
+    {n:'East Ridge Sprint',ty:'time',at:st(RD(R.ridge),.02),yaw:yaw(RD(R.ridge),.02),pts:pi(RD(R.ridge),.05,.97,12),d:'Along the eastern ridge, past the quiet lake and down to the farms.'},
     {n:'Viewpoint Tour',ty:'tour',at:st(PASS,.985,-1),yaw:yaw(PASS,.985,-1),pts:W.poi.filter(p=>p.k==='view'&&p.n!=='Hill Temple').map(p=>[p.x,p.z,p.n]),d:'Visit every viewpoint in the valley. No clock.'}];
   jobs.forEach((j,i)=>{j.i=i;let l=0,a=j.at;(j.pts||[]).forEach(p=>{l+=Math.hypot(p[0]-a[0],p[1]-a[1]);a=p});j.len=l;if(!j.t)j.t=j.ty==='tour'||j.ty==='race'?0:Math.round(l/({off:12,deliver:12.5,mount:16.5}[j.ty]||17)+14);j.o=mkCol(j.ty==='race'?0xff7a3a:j.ty==='drift'?0xc78bff:j.ty==='park'?0x7dffb0:0x4fc3ff,3.4,7);j.o.position.set(j.at[0],ground(...j.at),j.at[1]);sc.add(j.o);
     // bays need the kerb to be free

@@ -18,14 +18,14 @@ PR.update=(x,z,on)=>{for(const s of PR.sets){let a=0,b=0;if(on)for(let i=0;i<s.n
 /* ---------- houses ---------- */
 const HB=new Map();
 const hbuf=(x,z)=>{const k=Math.floor(x/260)+'/'+Math.floor(z/260);if(!HB.has(k))HB.set(k,new Builder());return HB.get(k)};
-function house(_b,x,z,ry,o={}){const b=hbuf(x,z),r=localRnd(Math.round(x*13+z*7)&65535),R=(a,c)=>a+(c-a)*r(),pick=a=>a[r()*a.length|0],y=ground(x,z)-.4,w=o.w||8,d=o.d||9.5,h=(o.h||3.4)*(o.w?1:R(1,1.12)),c=Math.cos(ry),s=Math.sin(ry),T=new THREE.Matrix4().compose(V3(x,y,z),new THREE.Quaternion().setFromAxisAngle(V3(0,1,0),ry),V3(1,1,1));
+function house(_b,x,z,ry,o={}){if(sample(DG,x,z)<Math.max(o.w||8,o.d||9.5)/2+5.2)return;const b=hbuf(x,z),r=localRnd(Math.round(x*13+z*7)&65535),R=(a,c)=>a+(c-a)*r(),pick=a=>a[r()*a.length|0],y=ground(x,z)-.4,w=o.w||8,d=o.d||9.5,h=(o.h||3.4)*(o.w?1:R(1,1.12)),c=Math.cos(ry),s=Math.sin(ry),T=new THREE.Matrix4().compose(V3(x,y,z),new THREE.Quaternion().setFromAxisAngle(V3(0,1,0),ry),V3(1,1,1));
   const B=(k,col,px,py,pz,sx,sy,sz,rz=0,rx=0)=>{const m=new THREE.Matrix4().compose(V3(px,py,pz),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,0,rz)),V3(sx,sy,sz));b.addM(k,Builder.unit,col,m.premultiply(T))},P=(px,py,pz)=>V3(px,py,pz).applyMatrix4(T).toArray();
-  const wood=r()<.3&&!o.c,wall=o.c?0xf0dcc0:wood?0xb98a5c:pick([0xf4e6cc,0xe9d3b4,0xd6e0e2,0xf0c9a2,0xcfdcc4,0xe8b7a4,0xffffff]),WK=wood?'ht':'hw',TM=pick([0x6e4a30,0x8a5f3c,0x4e3626]),PA=pick([0x2f5d50,0x7c2f28,0x2e4a6b,0x8a6a34,0x5b6b73]),FR=0xf2ede2,b0=.6,ty=h+b0;
+  const wood=r()<.3&&!o.c,wall=o.c?0xf0dcc0:wood?0xb98a5c:pick([0xf4e6cc,0xe9d3b4,0xd6e0e2,0xf0c9a2,0xcfdcc4,0xe8b7a4,0xffffff]),WK=wood?'ht':'hw',TM=pick([0x6e4a30,0x8a5f3c,0x4e3626]),PA=pick([0x2f5d50,0x7c2f28,0x2e4a6b,0x8a6a34,0x5b6b73]),FR=0xf2ede2,b0=.6,ty=h+b0;o={...o,dry:o.dry||!(y>52&&r()<.45)};const RC=o.dry?pick([0xff9a74,0xff9a74,0xe9e4da,0xb8cba6,0xd9ab82,0x9fb6c9]):0xffffff;
   B('hs',0xffffff,0,.3,0,w+.34,1,d+.34);B(WK,wall,0,h/2+b0,0,w,h,d);
   for(const e of[1,-1])for(const f of[1,-1])B('ht',TM,e*(w/2-.02),h/2+b0,f*(d/2-.02),.24,h,.24);for(const e of[1,-1]){B('ht',TM,0,ty-.1,e*(d/2+.02),w+.2,.22,.14);B('ht',TM,e*(w/2+.02),ty-.1,0,.14,.22,d+.2)}
   const rh=w*.44,a=Math.atan2(rh,w/2),L=Math.hypot(rh,w/2)+.75,ov=.8;
   for(const e of[1,-1]){const q=e*(d/2);e>0?b.tri('ht',P(-w/2,ty,q),P(w/2,ty,q),P(0,ty+rh,q),0xb98a5c):b.tri('ht',P(w/2,ty,q),P(-w/2,ty,q),P(0,ty+rh,q),0xb98a5c);
-    const cx=e*(w/4+.17),cy=ty+rh/2-.13;B('hr',o.dry?0xff9a74:0xffffff,cx,cy,0,L,.12,d+ov*2,-e*a);for(const g of[1,-1])B('ht',TM,cx,cy-.03,g*(d/2+ov),L,.26,.07,-e*a);for(let i=0;i<=Math.round(d/1.1);i++)B('ht',TM,e*(w/2+.32),ty-.2,-d/2-ov+.2+i*1.1,.7,.1,.09,-e*a);
+    const cx=e*(w/4+.17),cy=ty+rh/2-.13;B('hr',RC,cx,cy,0,L,.12,d+ov*2,-e*a);for(const g of[1,-1])B('ht',TM,cx,cy-.03,g*(d/2+ov),L,.26,.07,-e*a);for(let i=0;i<=Math.round(d/1.1);i++)B('ht',TM,e*(w/2+.32),ty-.2,-d/2-ov+.2+i*1.1,.7,.1,.09,-e*a);
     // gutter and downpipe
     B('hm',0x7d858b,e*(w/2+.62),ty-.36,0,.12,.1,d+ov*2);B('hm',0x7d858b,e*(w/2+.1),ty/2+.1,d/2-.4,.08,ty-.6,.08);
     if(!o.dry){for(let i=0;i<4;i++){const t=(i+.5)/4-.5,th=.2+.16*r();B('sn',0xffffff,cx+e*.04-Math.sin(a)*0,cy+.08+th/2,t*(d+ov*2)*.985,L-.12*r(),th,(d+ov*2)/4+.02,-e*a)}B('sn',0xffffff,0,ty+rh+.24,0,.7,.22,d+ov*2-.1);for(let i=0;i<d*1.6;i++)if(r()<.7)b.addM('hi',PR.ice||(PR.ice=new THREE.ConeGeometry(.035,1,5).rotateX(Math.PI).translate(0,-.5,0)),0xffffff,new THREE.Matrix4().compose(V3(e*(w/2+.66),ty-.4,-d/2-ov+.2+i*.62),new THREE.Quaternion(),V3(1,.12+r()*.42,1)).premultiply(T))}}
@@ -41,7 +41,7 @@ function house(_b,x,z,ry,o={}){const b=hbuf(x,z),r=localRnd(Math.round(x*13+z*7)
   if(r()<.55){const e=r()<.5?1:-1,z0=-d*.18;for(let j=0;j<5;j++)for(let i=0;i<9-j%2;i++)b.addM('ht',PR.log||(PR.log=new THREE.CylinderGeometry(.1,.1,.62,7).rotateZ(Math.PI/2)),0xc79a6b,new THREE.Matrix4().makeTranslation(e*(w/2+.5),b0-.18+j*.18,z0-.8+i*.2+(j%2)*.1).premultiply(T));if(!o.dry)B('sn',0xffffff,e*(w/2+.5),b0+.78,z0+.02,.66,.12,1.85)}
   W.homes.push([x,z,ry,w,d,!!o.dry,r()]);addBox(x,z,w/2,d/2,ry)}
 W.homes=[];W.chim=[];
-function buildHouses(sc){const V=()=>new THREE.MeshStandardMaterial({vertexColors:true,envMapIntensity:.8}),M={hw:PBR.world(V(),'pp',2.6,{nk:1.1}),ht:PBR.world(V(),'wd',1.7,{gain:1.5}),hr:PBR.world(V(),'rf',2.6,{gain:2.1}),hs:PBR.world(V(),'cb',1.8,{gain:1.5,snow:.4}),hk:PBR.world(V(),'cb',1.1,{gain:1.2}),sn:PBR.world(V(),'sn',2.4,{gain:1.6}),hp:PBR.triplanar(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}),PBR.plank,.9,.35,'1.'),hm:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.7}),hi:new THREE.MeshStandardMaterial({color:0xdff0ff,roughness:.08,transparent:true,opacity:.62,envMapIntensity:1.8}),win:W.winMat};
+function buildHouses(sc){const V=()=>new THREE.MeshStandardMaterial({vertexColors:true,envMapIntensity:.8}),M={hw:PBR.world(V(),'pp',2.6,{nk:1.1}),ht:PBR.world(V(),'wd',1.7,{gain:1.5}),hr:PBR.world(V(),'rf',2.6,{gain:2.1}),hs:PBR.world(V(),'cb',1.8,{gain:1.5}),hk:PBR.world(V(),'cb',1.1,{gain:1.2}),sn:PBR.world(V(),'sn',2.4,{gain:1.6}),hp:PBR.triplanar(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}),PBR.plank,.9,.35,'1.'),hm:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.7}),hi:new THREE.MeshStandardMaterial({color:0xdff0ff,roughness:.08,transparent:true,opacity:.62,envMapIntensity:1.8}),win:W.winMat};
   for(const b of HB.values())for(const k in b.m){const g=b.geo(k,30);g.computeBoundingSphere();const m=new THREE.Mesh(g,M[k]);m.castShadow=k!=='hi'&&k!=='win';m.receiveShadow=true;sc.add(m);const s=g.boundingSphere;W.chunks.push({o:m,x:s.center.x,z:s.center.z,far:(k==='hi'||k==='hm'?160:k==='hp'?420:1100)+s.radius})}HB.clear()}
 
 /* ---------- streets ---------- */
@@ -74,7 +74,7 @@ function buildProps(sc){const r=localRnd(4711),R=(a,b)=>a+(b-a)*r(),L={},add=(k,
   for(const p of W.poi){const y0=ground(p.x,p.z);if(p.k==='tea'){for(let i=0;i<4;i++){const a=i*1.57+.5;const x=p.x+Math.cos(a)*2.2,z=p.z+Math.sin(a)*2.2;if(!hit(x,z,.4)&&sample(DG,x,z)>7)add('chair',x,z,a+Math.PI/2+R(-.5,.5),1,.06)}}}
   for(const k in L)PR.put(sc,k,L[k],{snow:0,far:k.startsWith('pole')?560:k==='ccar'?380:k==='man'?120:210,near:k.startsWith('pole')?42:k==='ccar'||k==='cart'?30:undefined,flat:k==='man'});
   // air conditioners on the walls
-  if(W.acs)for(const[k,q]of[['ac',0],['acr',1]])PR.put(sc,k,W.acs.filter((a,i)=>i%3===2?q:!q),{snow:.5,far:120,near:16});
+  if(W.acs)for(const[k,q]of[['ac',0],['acr',1]])PR.put(sc,k,W.acs.filter((a,i)=>i%3===2?q:!q),{snow:0,far:120,near:16});
   // rocks scattered by the forest streamer
   W.stone=PR.mat(.55);W.rocks=['rock1','rock2','rock3','bould'].map(k=>{const g=PR.geo(k,2).clone(),b=PR.M[k].b,s=2/Math.max(b[0],b[2]);return g.scale(s,s,s).translate(0,-.18,0)});
   // wires hang in a shallow curve; thin crossed strips keep them visible from every side
