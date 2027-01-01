@@ -302,4 +302,4 @@ function steerBike(v){if(Math.abs(v.steer-v.ls)<.002)return;v.ls=v.steer;v.fork.
 const setPaint=(v,ci)=>{v.ci=ci;const p=paintOf(v.m,ci);for(const k of['paint','d_paint','f_paint'])if(v.parts[k])v.parts[k].material=p;v.meshes=null};
 function poseVehicle(v){v.moved=true;if(v.tw)for(const[a,b]of v.tw)a.material=b.material;v.root.position.set(v.x,v.y,v.z);v.root.rotation.set(-v.pitch,v.yaw,v.roll,'YXZ');
   if(v.m.bike){v.lean.rotation.z=v.bodyRoll;steerBike(v)}else{if(v.parts.sw)v.m.tri?v.parts.sw.rotation.set(0,v.steer,0):v.parts.sw.rotation.set(v.m.swr??.38,0,-(v.sw??v.steer*3));v.body.rotation.z=v.bodyRoll;v.body.rotation.x=v.bodyPitch;v.body.position.y=v.heave||0}
-  const fast=Math.abs(v.speed)>8.5&&save.set.mb>0;for(const w of v.wheels){for(const d of w.bl)d.visible=fast;if(w.dy!==undefined)w.p.position.y=(w.r??v.m.r)+w.dy;w.w.rotation.x=v.spin;if(w.front&&!v.m.bike)w.p.rotation.y=v.steer}}
+  const fast=Math.abs(v.speed)>(WIRE.has(v.id)?4:7)&&save.set.mb>0;for(const w of v.wheels){for(const d of w.bl)d.visible=fast;if(w.dy!==undefined)w.p.position.y=(w.r??v.m.r)+w.dy;w.w.rotation.x=v.spin;if(w.front&&!v.m.bike)w.p.rotation.y=v.steer}}

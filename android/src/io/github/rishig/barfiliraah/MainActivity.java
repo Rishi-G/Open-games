@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.view.Display;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -50,7 +51,39 @@ public class MainActivity extends Activity {
         w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         useNotchArea(w);
+        fastScreen(w);
         open();
+    }
+
+    private float rate = 60f;
+
+    /** Asks for the fastest refresh rate (90, 120 Hz...) that the screen has at its present resolution. */
+    private void fastScreen(Window w) {
+        try {
+            Display d = getWindowManager().getDefaultDisplay();
+            Display.Mode now = d.getMode(), best = now;
+            for (Display.Mode m : d.getSupportedModes())
+                if (m.getPhysicalWidth() == now.getPhysicalWidth() && m.getPhysicalHeight() == now.getPhysicalHeight()
+                        && m.getRefreshRate() > best.getRefreshRate() + .5f) best = m;
+            WindowManager.LayoutParams a = w.getAttributes();
+            a.preferredDisplayModeId = best.getModeId();
+            a.preferredRefreshRate = best.getRefreshRate();
+            w.setAttributes(a);
+            rate = best.getRefreshRate();
+        } catch (RuntimeException e) {
+            // the system keeps its own choice
+        }
+    }
+
+    /** Android 15 and later slow views down to save power unless they say which rate they need. */
+    private void askRate(View v) {
+        if (Build.VERSION.SDK_INT < 35) return;
+        try {
+            View.class.getMethod("setRequestedFrameRate", float.class).invoke(v, rate);
+            Window.class.getMethod("setFrameRatePowerSavingsBalanced", boolean.class).invoke(getWindow(), false);
+        } catch (Exception e) {
+            // not offered on this phone
+        }
     }
 
     private void open() {
@@ -71,6 +104,7 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(), "AndroidApp");
         setContentView(web);
+        askRate(web);
         hideBars();
         int v = engine(s.getUserAgentString());
         if (v > 0 && v < OLDEST_ENGINE) {

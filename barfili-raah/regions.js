@@ -4,14 +4,16 @@ const RD=i=>ROADS[i].p;
 
 /* ---------- streaming: terrain tiles and trees exist only around the player ---------- */
 const STREAM={C:20,K:N/20,S:SIZE/20,t:new Map(),R:TOUCH?720:960,scale:1};
-STREAM.tile=(ci,cj,lod)=>{const{K,S}=STREAM,st=lod?2:1,n=K/st,p=[],nr=[],c=[],u=[],ix=[],w=n+3,snow=new THREE.Color(0xeaf1fa),sh=new THREE.Color(0xcfdcec),rock=new THREE.Color(0x59616b),col=new THREE.Color(),g2=new THREE.Color();
-  for(let j=-1;j<=n+1;j++)for(let i=-1;i<=n+1;i++){const a=ci*K+clamp(i,0,n)*st,b=cj*K+clamp(j,0,n)*st,x=a*CELL-HALF,z=b*CELL-HALF,skirt=i<0||j<0||i>n||j>n,h=HG[gi(a,b)];p.push(x,h-(skirt?7:0),z);u.push(x/14,z/14);
-    const dx=(HG[gi(Math.min(N,a+1),b)]-HG[gi(Math.max(0,a-1),b)])/(2*CELL),dz=(HG[gi(a,Math.min(N,b+1))]-HG[gi(a,Math.max(0,b-1))])/(2*CELL),l=Math.hypot(dx,1,dz);nr.push(-dx/l,1/l,-dz/l);
+// A tile is worked out a few rows at a time, so that driving into new country never costs a visible pause.
+STREAM.make=function*(ci,cj,lod){const{K,S}=STREAM,st=lod?2:1,n=K/st,w=n+3,V=w*w,p=new Float32Array(V*3),nr=new Float32Array(V*3),c=new Float32Array(V*3),u=new Float32Array(V*2);let o=0;const snow=new THREE.Color(0xeaf1fa),sh=new THREE.Color(0xcfdcec),rock=new THREE.Color(0x59616b),col=new THREE.Color(),g2=new THREE.Color();
+  for(let j=-1;j<=n+1;j++){if(j>0&&j%7===0)yield;for(let i=-1;i<=n+1;i++){const a=ci*K+clamp(i,0,n)*st,b=cj*K+clamp(j,0,n)*st,x=a*CELL-HALF,z=b*CELL-HALF,skirt=i<0||j<0||i>n||j>n,h=HG[gi(a,b)],o3=o*3;p[o3]=x;p[o3+1]=h-(skirt?7:0);p[o3+2]=z;u[o*2]=x/14;u[o*2+1]=z/14;
+    const dx=(HG[gi(Math.min(N,a+1),b)]-HG[gi(Math.max(0,a-1),b)])/(2*CELL),dz=(HG[gi(a,Math.min(N,b+1))]-HG[gi(a,Math.max(0,b-1))])/(2*CELL),l=Math.hypot(dx,1,dz);nr[o3]=-dx/l;nr[o3+1]=1/l;nr[o3+2]=-dz/l;
     const s=1/l,q=noise(x/17,z/17),gr=green(x,z);col.copy(snow).lerp(sh,clamp(.45+q*.6,0,1));
     if(gr>.01){const f=fieldCol(x,z);g2.setRGB(f[0],f[1],f[2]).multiplyScalar(.86+q*.3);col.lerp(g2,sstep(.25,.7,gr+q*.3))}
-    col.lerp(rock,sstep(.86,.68,s+q*.11)*.92);c.push(col.r,col.g,col.b)}
-  for(let j=0;j<w-1;j++)for(let i=0;i<w-1;i++){const a=j*w+i,b=a+1,d=a+w,e=d+1;ix.push(a,d,b,b,d,e)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeBoundingSphere();const m=new THREE.Mesh(g,W.snowMat);m.receiveShadow=true;return m};
+    col.lerp(rock,sstep(.86,.68,s+q*.11)*.92);c[o3]=col.r;c[o3+1]=col.g;c[o3+2]=col.b;o++}}
+  let ix=STREAM.ix[lod];if(!ix){ix=STREAM.ix[lod]=new Uint16Array((w-1)*(w-1)*6);let k=0;for(let j=0;j<w-1;j++)for(let i=0;i<w-1;i++){const a=j*w+i,b=a+1,d=a+w,e=d+1;ix[k++]=a;ix[k++]=d;ix[k++]=b;ix[k++]=b;ix[k++]=d;ix[k++]=e}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(nr,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));g.setIndex(new THREE.BufferAttribute(ix,1));g.computeBoundingSphere();const m=new THREE.Mesh(g,W.snowMat);m.receiveShadow=true;return m};
+STREAM.ix=[];STREAM.tile=(ci,cj,lod)=>{const g=STREAM.make(ci,cj,lod);let r;while(!(r=g.next()).done);return r.value};
 // patchwork of fields in the lowlands
 function fieldCol(x,z){const a=Math.floor((x+z*.25)/115),b=Math.floor((z-x*.2)/90),h=((a*73856093^b*19349663)>>>0)%7,row=Math.sin((h%2?x:z)*.9)*.5+.5;return[[.16,.2,.07],[.25,.23,.09],[.11,.16,.05],[.3,.25,.12],[.18,.22,.08],[.2,.13,.07],[.13,.19,.07]][h].map(v=>v*(h===5||h===1?.82+row*.3:1))}
 STREAM.trees=(ci,cj)=>{const{S}=STREAM,r=localRnd(ci*97+cj*1009+3),L=[[],[],[],[],[]],x0=ci*S-HALF,z0=cj*S-HALF,mx=x0+S/2,mz=z0+S/2,fz=forest(mx,mz),want=(TOUCH?46:86)*(1+fz*(TOUCH?1.5:2.4))*STREAM.scale;
@@ -24,7 +26,9 @@ STREAM.trees=(ci,cj)=>{const{S}=STREAM,r=localRnd(ci*97+cj*1009+3),L=[[],[],[],[
 STREAM.update=(sc,x,z,budget)=>{const{C,S,t}=STREAM,R=STREAM.R,todo=[];for(let j=0;j<C;j++)for(let i=0;i<C;i++){const d=Math.hypot((i+.5)*S-HALF-x,(j+.5)*S-HALF-z),k=i*64+j,e=t.get(k);
     if(d>R+260){if(e){[e.g,...e.tr].forEach(o=>{sc.remove(o);if(o.isInstancedMesh)o.dispose();else o.geometry.dispose()});t.delete(k)}continue}if(d>R)continue;const lod=d>500?1:0,near=d<(TOUCH?430:680)*Math.max(.7,STREAM.scale);
     if(!e||(e.lod&&!lod)||(!e.tr.length&&!e.treed&&near))todo.push([d,i,j,k,lod,near]);if(e)e.tr.forEach(o=>o.visible=near)}
-  todo.sort((a,b)=>a[0]-b[0]);for(const[,i,j,k,lod,near]of todo.slice(0,budget)){let e=t.get(k);if(!e)t.set(k,e={tr:[],lod:-1});if(!e.g||(e.lod&&!lod)){if(e.g){sc.remove(e.g);e.g.geometry.dispose()}e.g=STREAM.tile(i,j,lod);e.lod=lod;sc.add(e.g)}if(near&&!e.treed){e.treed=true;e.tr=STREAM.trees(i,j);e.tr.forEach(o=>sc.add(o))}}
+  const put=(i,j,k,lod,m)=>{let e=t.get(k);if(!e)t.set(k,e={tr:[],lod:-1});if(e.g){sc.remove(e.g);e.g.geometry.dispose()}e.g=m;e.lod=lod;sc.add(m);if(W.still)W.still(m);return e},wood=(e,i,j)=>{e.treed=true;e.tr=STREAM.trees(i,j);e.tr.forEach(o=>{sc.add(o);if(W.still)W.still(o)})};
+  const J=STREAM.job;if(J&&budget===1){const r=J.g.next();if(r.done){put(J.i,J.j,J.k,J.lod,r.value);STREAM.job=null}return todo.length}
+  todo.sort((a,b)=>a[0]-b[0]);for(const[,i,j,k,lod,near]of todo.slice(0,budget)){let e=t.get(k);if(!e||!e.g||(e.lod&&!lod)){if(budget===1){STREAM.job={g:STREAM.make(i,j,lod),i,j,k,lod};break}e=put(i,j,k,lod,STREAM.tile(i,j,lod))}if(near&&!e.treed)wood(e,i,j)}
   return todo.length};
 STREAM.redo=sc=>{for(const e of STREAM.t.values()){e.tr.forEach(o=>{sc.remove(o);o.dispose()});e.tr=[];e.treed=false}};
 
