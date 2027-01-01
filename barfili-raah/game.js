@@ -1,6 +1,6 @@
 // Game core: input, entering and leaving vehicles, cameras, effects, sound and the frame loop.
 const $=i=>document.getElementById(i),SLOW=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const SET0={unit:'kmh',trans:'auto',tc:1,abs:1,damage:1,falls:1,gfx:'auto',mb:1,shake:1,fps:0,vol:{m:.7,e:1,a:.8,u:.9},dens:TOUCH?.7:1,weather:'auto',day:20,sens:1};
+const SET0={unit:'kmh',trans:'auto',tc:1,abs:1,damage:1,falls:1,gfx:'auto',mb:1,shake:1,fps:0,vol:{m:.7,e:1,a:.8,u:.9},dens:TOUCH?.7:1,weather:'auto',day:20,sens:1,stg:TOUCH?'btn':'whl',hud:'min'};
 let save={id:7,ci:4,ph:.06,best:{},v:2,set:{},st:{},xp:0,ach:{},found:{},done:{},used:{}};try{const o=JSON.parse(localStorage.getItem('barfili')||'null');if(o){if(!o.v&&o.id>=22)o.id+=2;Object.assign(save,o,{v:2})}}catch(e){}
 save.set={...SET0,...save.set,vol:{...SET0.vol,...(save.set&&save.set.vol)}};save.st={dist:0,top:0,time:0,walk:0,drift:0,bestDrift:0,crash:0,jobs:0,jump:0,...save.st};
 if(!MODELS[save.id])save.id=7;if(!PAINT[save.ci])save.ci=0;save.ph=.06;
@@ -165,15 +165,15 @@ function step(dt){time+=dt;G.fd=(G.fd||dt)+(dt-(G.fd||dt))*.1;const stop=menuOpe
   // speed blur follows the camera's own turning and the car's pace
   const M=FX.mOut&&FX.mOut.uniforms;if(M){const go=save.set.mb&&FX.mbOn!==0&&playing&&!garage&&!SLOW&&(!stop||photo.on);
     // exposure time in seconds over the length of this frame gives the same smear at any frame rate
-    const ex=save.set.mb>1?.024:TOUCH?.009:.0125;FX.still=null;if(photo.on&&!photo.live){const q=v?photo.mb:0;M.mb.value.set(q>0&&v?1:0,.09,0);if(v)FX.still=(FX.sv||(FX.sv=V3())).set(v.dx||0,0,v.dz||0).multiplyScalar(q*.03)}else M.mb.value.set(go?Math.min(1.6,ex/Math.max(dt,.006)):0,save.set.mb>1?.075:TOUCH?.026:.04,0);
+    const ex=save.set.mb>1?.022:TOUCH?.006:.01;FX.still=null;if(photo.on&&!photo.live){const q=v?photo.mb:0;M.mb.value.set(q>0&&v?1:0,.09,0);if(v)FX.still=(FX.sv||(FX.sv=V3())).set(v.dx||0,0,v.dz||0).multiplyScalar(q*.03)}else M.mb.value.set(go?Math.min(1.6,ex/Math.max(dt,.006)):0,save.set.mb>1?.07:TOUCH?.018:.032,0);
     if(v){const m=v.m;FX.me=FX.meV||(FX.meV={w:new THREE.Matrix4(),h:V3()});v.root.updateMatrixWorld(true);FX.me.w.copy(v.root.matrixWorld);FX.me.h.set(m.bike?.75:m.W/2+.22,m.bike?2:m.H+.3,m.L/2+.25)}else if(man.g.visible){FX.me=FX.meV||(FX.meV={w:new THREE.Matrix4(),h:V3()});FX.me.w.copy(man.g.matrixWorld);FX.me.h.set(.6,2.1,.6)}else FX.me=null;
     if(photo.on){M.dof.value.set(photo.dof,photo.focus,0);M.gr.value.set(photo.exp,photo.con,photo.sat,photo.filter)}else{M.dof.value.set(garage?.4:0,garage?SR.r||5:8,0);M.gr.value.set(1,1,1,0)}}
   if(playing)hud(dt,v);if(tt>0&&(tt-=dt)<=0)$('toast').style.opacity=0;engine(dt)}
 G.step=step;const hidden=()=>[glow,spray.o,track[0].o,track[1].o,beam,flakes,...markObjs(),man.g,...peds.map(p=>p.root),W.grass[0],...(P.veh?[P.veh.root]:[])];
 G.draw=()=>{FLEET.draw(SR.on?SR.cars:[...traffic,...parked],cam,sc);if(FX.live()){const h=hidden(),p=P.mode==='car'&&P.veh?P.veh:man;FX.reflect(P.mode==='car'?P.veh:null,h.concat(FLEET.skip(1)));FX.mirror(cam,p,[...FLEET.skip(0),...peds.filter(q=>q.root.visible&&Math.hypot(q.x-p.x,q.z-p.z)>26).map(q=>q.root),glow,spray.o,track[0].o,track[1].o,beam,flakes,...W.grass,...markObjs()])}else W.rK.value=W.pK.value=0;FX.render(cam)};
-function gfx(k){const a=k==='auto',s=a||k==='smooth',q=s?save.pace:null;PACE.cut=0;PACE.dens=PACE.view=1;FX.bloom=true;FX.scale=1;W.grass.forEach(g=>g.visible=true);ratio=MAXR=FX.apply(a?(TOUCH?'smooth':'high'):k);Object.assign(PACE,{s:1,bad:0,good:0,ups:0,test:0,cpu:0});PACE.w.length=0;ren.setPixelRatio(ratio);size();if(q&&q.s)PACE.set(q.s,q.cut||0)}
+function gfx(k){const a=k==='auto',q=a||k==='smooth'?save.pace:null;PACE.cut=0;ratio=MAXR=FX.apply(a?(TOUCH?'smooth':'high'):k);ren.setPixelRatio(ratio);PACE.reset();size();if(q&&q.v===3&&q.i)PACE.set(q.i-1)}
 let t0=0,fpsNow=0;function loop(t){if(G.stop)return;requestAnimationFrame(loop);const raw=(t-t0)/1000;t0=t;step(PACE.dt(raw));G.draw();
-  if(playing&&!menuOpen&&!garage&&!photo.on)PACE.tick(raw)}
+  if(FX.rt)PACE.size();if(playing&&!menuOpen&&!garage&&!photo.on)PACE.tick(raw)}
 async function boot(){PACE.probe();const bar=$('bar').firstElementChild,st=[()=>{PBR.init();initMats()},()=>buildHeights(),()=>buildTerrain(sc),()=>buildRoads(sc),()=>buildTown(sc),()=>buildRegions(sc),()=>buildOutside(sc),()=>buildHouses(sc),()=>buildForest(sc),()=>{buildSky(sc);initFx();buildSignals();setT();setEnv(sc,ren);man=makeMan()},...[0,1,2,3].map(q=>()=>MODELS.forEach((m,i)=>{if(i%4===q)makeVehicle(m.id,0)})),()=>initParked(),()=>buildProps(sc),()=>buildFair(sc),()=>initTraffic(),()=>{initPeds();initJobs();W.cull()},()=>drawBase(),()=>{initGps();initUI()},()=>{const v=makeVehicle(save.id,save.ci,{rider:1});v.fuel=1;v.x=2.7;v.z=22;v.y=ground(2.7,22);ride(v);poseVehicle(v);blend=null},()=>{while(STREAM.update(sc,2.7,22,4));},()=>DAY.make(),()=>{FX.init(ren,sc,L);gfx(save.set.gfx)}];
   try{await Promise.race([Promise.all([document.fonts.load('700 78px Mukta','Tea'),document.fonts.load('700 40px Rajdhani','88')]),new Promise(r=>setTimeout(r,1500))])}catch(e){}
   $('go').textContent='Loading models';await Promise.all([PPL.load(),VM.load(),PR.load()]);for(const k of PLAYERS.slice(0,1).concat(CROWD))PPL.mat(k);

@@ -26,7 +26,7 @@ function drive(v,I,dt){const m=v.m,K=specs(m),S=save.set,s=Math.sin(v.yaw),c=Mat
     let slip=1;if(v===P.veh&&av>24){for(const o of traffic){const dx=o.x-v.x,dz=o.z-v.z,f=dx*s+dz*c;if(f>4&&f<22&&Math.abs(dx*c-dz*s)<1.6){slip=.72;break}}}v.tow=slip<1;
     a-=K.aero*vl*av*slip+vl*(G_ROLL[su]+(su===0?.05*W.cover.value:0))+Math.sign(vl)*Math.min(av*4,.3);a-=slope*9*(av>.6||I.thr||I.brk?1:0);const v0=vl;vl+=a*dt;if(!I.thr&&!I.brk&&av<.15)vl=0;if(v0>0&&vl<0&&I.brk&&!I.thr)vl=0;if(m.bike&&(vl<0||I.brk>0&&vl<.5&&!I.thr)){vl=0;if(v0<0)v.dx=v.dz=0}v.acc=(v.acc||0)+((vl-v0)/dt-(v.acc||0))*Math.min(1,dt*10);
     /* --- steering --- */
-    let yr;if(m.bike){const was=v.ln||0,tg=I.steer*.47*clamp(gr,.4,1)*sstep(1,10,av);v.ln=was+clamp((tg-was)*Math.min(1,dt*8),-2.8*dt,2.8*dt);v.bar=(v.bar||0)+(I.steer*.46*(1-sstep(2,8,av))-(v.bar||0))*Math.min(1,dt*5);
+    let yr;if(m.bike){const was=v.ln||0,tg=I.steer*.57*clamp(gr,.4,1)*sstep(1,10,av);v.ln=was+clamp((tg-was)*Math.min(1,dt*8),-2.8*dt,2.8*dt);v.bar=(v.bar||0)+(I.steer*.46*(1-sstep(2,8,av))-(v.bar||0))*Math.min(1,dt*5);
       yr=(vl>0?16.5*Math.tan(v.ln)/Math.max(av,5.5):0)+vl/m.wb*Math.tan(v.bar);const vis=av<1?v.bar:clamp(Math.atan(yr*m.wb/vl),-.4,.4);v.steer+=(vis-v.steer)*Math.min(1,dt*8);v.yr=(v.yr||0)+(yr*(I.hb?1.15:1)-(v.yr||0))*Math.min(1,dt*(su===2?3:8))}
     else{const st=I.steer*.74/(1+Math.pow(av/19,1.5));v.steer+=(st-v.steer)*Math.min(1,dt*15);yr=vl/m.wb*Math.tan(v.steer);
       // load on the front axle: braking bites, power washes wide

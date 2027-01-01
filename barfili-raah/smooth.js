@@ -62,25 +62,30 @@ DAY.make=()=>{const z=TOUCH?128:256,cu=new THREE.WebGLCubeRenderTarget(z,{type:T
 DAY.pick=()=>{if(SR.on||!DAY.rt)return;if(sc.environment!==DAY.rt.texture)sc.environment=DAY.rt.texture;const x=(save.ph%1+1)%1*DAY.n,i=Math.floor(x);if(Math.abs(x-DAY.at)<.004)return;DAY.at=x;const u=DAY.mat.uniforms,sh=ren.shadowMap.needsUpdate;u.a.value=DAY.m[i%DAY.n].texture;u.b.value=DAY.m[(i+1)%DAY.n].texture;u.k.value=x-i;ren.shadowMap.needsUpdate=false;ren.setRenderTarget(DAY.rt);ren.render(DAY.qs,DAY.cam);ren.setRenderTarget(null);ren.shadowMap.needsUpdate=sh};
 
 /* ---------- pace: finds the screen's refresh rate and holds it ---------- */
-// Only the off-screen picture is resized, never the canvas, and quality goes up at most twice, so nothing pumps.
-const PACE={w:[],hz:60,s:1,cut:0,bad:0,good:0,ups:0,fps:0,test:0,cpu:0};
+// Sharpness comes first: the picture never drops below a clean size. When steps down bring no speed they are taken back.
+const PACE={w:[],t:0,hz:60,i:0,s:1,cut:0,bad:0,fps:0,good:0,hold:25,trial:0,F:[],cap:0,dens:1,view:1};
 const HZ=[60,72,75,80,90,100,120,144,165,240];
+// size of the picture, and how much of the far scenery is given up
+PACE.L=TOUCH?[[1,0],[.92,1],[.84,1],[.84,2],[.76,3]]:[[1,0],[.92,1],[.86,2],[.8,3]];
 PACE.seen=dt=>{const h=1/dt;let b=60;for(const q of HZ)if(Math.abs(q-h)<Math.abs(b-h))b=q;if(b>PACE.hz&&Math.abs(b-h)<b*.06)PACE.hz=b};
 PACE.probe=()=>{let a=0,n=0;const L=[],f=t=>{if(a)L.push(t-a);a=t;if(++n<40)requestAnimationFrame(f);else{L.sort((x,y)=>x-y);PACE.seen(L[L.length>>1]/1000)}};requestAnimationFrame(f)};
 // Whole refreshes only: the clock behind the animation never wobbles, so movement is even.
 PACE.dt=raw=>{const n=Math.round(raw*PACE.hz),d=n/PACE.hz;return Math.max(.001,Math.min(.05,n>0&&Math.abs(raw-d)<.0025?d:raw))};
-PACE.goal=()=>Math.min(PACE.hz,120);
-PACE.set=(s,cut)=>{PACE.s=s;if(FX.scale!==s){FX.scale=s;FX.size()}if(PACE.cut!==cut){PACE.cut=cut;PACE.trim(cut)}save.pace={s,cut,hz:PACE.hz}};
-// what to give up first when the processor, not the graphics chip, is the limit
-PACE.trim=c=>{const L2=L.sun.shadow,sm=c>=2?512:FX.sh||1024,ex=c>=2?24:FX.ex||34;if(L2.mapSize.x!==sm){L2.mapSize.set(sm,sm);if(L2.map){L2.map.dispose();L2.map=null}Object.assign(L2.camera,{left:-ex,right:ex,top:ex,bottom:-ex});L2.camera.updateProjectionMatrix()}W.grass.forEach(g=>g.visible=c<2);PACE.dens=c>=3?.45:c>=1?.7:1;PACE.view=c>=3?.55:c>=1?.8:1;FX.bloom=c<3;FX.level=Math.min(FX.lv0,c>2?0:c>1?1:9);const st=(FX.st||.8)*PACE.view;if(Math.abs(STREAM.scale-st)>.05){STREAM.scale=st;STREAM.redo(sc)}};
-PACE.tick=raw=>{if(raw>.6){PACE.w.length=PACE.t=0;return}PACE.w.push(raw);PACE.t=(PACE.t||0)+raw;const N=PACE.w.length;if(N<48&&(PACE.t<1.5||N<8))return;
+PACE.set=i=>{i=Math.max(0,Math.min(PACE.L.length-1,i));const[s,cut]=PACE.L[i];PACE.i=i;PACE.s=s;PACE.size();if(PACE.cut!==cut){PACE.cut=cut;PACE.trim(cut)}save.pace={v:3,i}};
+// showroom and photos are always drawn at full size
+PACE.size=()=>{const s=garage||photo.on?1:PACE.s;if(FX.scale!==s){FX.scale=s;FX.size()}};
+PACE.reset=i=>{Object.assign(PACE,{bad:0,good:0,hold:25,trial:0,F:[],cap:0,cut:0,dens:1,view:1,i:0,s:1,t:0});PACE.w.length=0;FX.bloom=true;FX.scale=1;W.grass.forEach(g=>g.visible=true);if(i)PACE.set(i)};
+PACE.trim=c=>{const L2=L.sun.shadow,sm=c>=3?Math.min(768,FX.sh||1024):FX.sh||1024,ex=c>=3?26:FX.ex||34;if(L2.mapSize.x!==sm){L2.mapSize.set(sm,sm);if(L2.map){L2.map.dispose();L2.map=null}Object.assign(L2.camera,{left:-ex,right:ex,top:ex,bottom:-ex});L2.camera.updateProjectionMatrix()}W.grass.forEach(g=>g.visible=c<3);PACE.dens=c>=3?.6:c>=2?.75:c>=1?.9:1;PACE.view=c>=3?.65:c>=2?.78:c>=1?.9:1;FX.level=Math.min(FX.lv0,c>2?0:c>1?1:9);STREAM.scale=(FX.st||.8)*PACE.view};
+PACE.tick=raw=>{if(raw>.6){PACE.w.length=PACE.t=0;return}PACE.w.push(raw);PACE.t+=raw;const N=PACE.w.length;if(N<48&&(PACE.t<1.5||N<8))return;
   // the two longest pictures of a round are left out: one hiccup says nothing about the pace
-  const a=PACE.w.slice().sort((x,y)=>x-y),q=a.slice(0,-2),mean=q.reduce((p,q)=>p+q,0)/q.length;PACE.w.length=PACE.t=0;fpsNow=PACE.fps=1/mean;PACE.seen(a[Math.min(6,a.length>>2)]);if(save.set.gfx!=='auto'&&save.set.gfx!=='smooth')return;
-  // the full refresh rate as long as the picture stays good, and never below 80 where the screen can show it
-  const goal=PACE.goal(),f=PACE.fps,fine=f>=82&&(PACE.s<.74||PACE.cut>1);if(f<goal*.93&&!fine){PACE.good=0;if(++PACE.bad<2)return;PACE.bad=0;
-    if(!PACE.cpu&&PACE.test&&f<PACE.test*1.05&&PACE.s<.95){PACE.cpu=1;PACE.test=0;PACE.set(Math.min(1,PACE.s/.84),Math.min(3,PACE.cut+1));return}
-    if(!PACE.cpu&&PACE.s>.62){PACE.test=f;PACE.set(Math.max(.6,PACE.s*.84),PACE.cut)}else if(PACE.cut<3){PACE.set(PACE.s,PACE.cut+1);PACE.cpu=0;PACE.test=0}else if(PACE.s>.52)PACE.set(Math.max(.5,PACE.s*.84),3)}
-  else{PACE.bad=0;PACE.test=0;if(f>goal*.985&&PACE.s<1&&PACE.ups<2&&++PACE.good>22){PACE.good=0;PACE.ups++;PACE.set(Math.min(1,PACE.s*1.12),PACE.cut)}}};
+  const a=PACE.w.slice().sort((x,y)=>x-y),q=a.slice(0,-2),mean=q.reduce((p,q)=>p+q,0)/q.length,T=PACE.t,I=PACE.i,end=PACE.L.length-1;PACE.w.length=PACE.t=0;const f=fpsNow=PACE.fps=1/mean;PACE.seen(a[Math.min(6,a.length>>2)]);if(save.set.gfx!=='auto'&&save.set.gfx!=='smooth')return;
+  // full refresh rate at full quality, or at least 80 pictures a second with something given up
+  if(PACE.cap&&f>PACE.cap*1.12)PACE.cap=f;const top=Math.min(PACE.hz,120,PACE.cap||1e3),need=(I?Math.min(top,86):top)*.93;PACE.F[I]=f;
+  if(f<need){PACE.good=0;if(++PACE.bad<2)return;PACE.bad=0;
+    if(PACE.trial){PACE.trial=0;PACE.hold=Math.min(900,PACE.hold*3);PACE.set(I+1)}
+    else if(I<end)PACE.set(I+1);
+    else{let b=end;while(b>0&&PACE.F[b-1]>f*.93)b--;PACE.cap=f;PACE.hold=90;if(b!==end)PACE.set(b)}}
+  else{PACE.bad=0;PACE.good+=T;if(PACE.trial&&PACE.good>4)PACE.trial=0;if(I&&PACE.good>PACE.hold){PACE.good=0;PACE.trial=1;PACE.set(I-1)}}};
 
 // Scenery never moves, so its matrices are worked out once
 W.freeze=()=>{const still=o=>{o.updateMatrixWorld(true);o.traverse(q=>{q.matrixAutoUpdate=false;q.matrixWorldAutoUpdate=false})};for(const c of W.chunks)still(c.o);for(const o of sc.children)if(o.isInstancedMesh)still(o);for(const e of STREAM.t.values())[e.g,...e.tr].forEach(o=>o&&still(o));W.still=still};
